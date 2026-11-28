@@ -173,9 +173,9 @@ class CSRFMiddleware:
         if proto not in _VALID_PROTOCOLS:
             return None
 
-        # Never permit a forwarded header to downgrade a direct HTTPS connection to HTTP.
+        # Fail closed if a forwarded header attempts to downgrade a direct HTTPS connection.
         if scope_scheme == "https" and proto != "https":
-            return "https"
+            return None
 
         return proto
 

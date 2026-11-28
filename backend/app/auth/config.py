@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ipaddress
 import json
 import re
 from datetime import timedelta
@@ -39,7 +40,10 @@ def normalize_origin(raw_origin: str) -> str | None:
     if any(ch in raw_origin for ch in ("?", "#", "@", "\\")):
         return None
 
-    parsed = urlsplit(raw_origin)
+    try:
+        parsed = urlsplit(raw_origin)
+    except ValueError:
+        return None
     scheme = parsed.scheme.lower()
     if scheme not in _VALID_ORIGIN_SCHEMES:
         return None
@@ -64,7 +68,19 @@ def normalize_origin(raw_origin: str) -> str | None:
     if any(ch in _FORBIDDEN_HOST_CHARS for ch in hostname):
         return None
 
-    formatted_host = f"[{hostname}]" if ":" in hostname else hostname
+    if ":" in hostname:
+        try:
+            ipaddress.IPv6Address(hostname)
+        except ValueError:
+            return None
+        formatted_host = f"[{hostname}]"
+    else:
+        formatted_host = hostname
+
+    expected_netloc = f"{formatted_host}:{port}" if port is not None else formatted_host
+    if parsed.netloc.lower() != expected_netloc:
+        return None
+
     if (scheme == "http" and port in (None, 80)) or (scheme == "https" and port in (None, 443)):
         return f"{scheme}://{formatted_host}"
     return f"{scheme}://{formatted_host}:{port}"

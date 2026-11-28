@@ -357,6 +357,15 @@ def test_normalize_origin_and_same_origin_helpers() -> None:
     assert normalize_origin("https://example.com:443") == "https://example.com"
     assert normalize_origin("http://example.com:80") == "http://example.com"
     assert normalize_origin("http://[::1]:4200") == "http://[::1]:4200"
+    assert normalize_origin("http://[::1]") == "http://[::1]"
+    assert normalize_origin("http://[::1]:80") == "http://[::1]"
+    assert normalize_origin("https://[::1]:443") == "https://[::1]"
+    assert normalize_origin("http://[::1].evil.com") is None
+    assert normalize_origin("http://[::1]evil") is None
+    assert normalize_origin("http://[::1]]") is None
+    assert normalize_origin("http://[invalid") is None
+    assert normalize_origin("https://bad]") is None
+    assert normalize_origin("http://[1:2:3]") is None
     assert normalize_origin("null") is None
     assert normalize_origin("NULL") is None
     assert normalize_origin("*") is None
@@ -1122,6 +1131,25 @@ def test_csrf_allows_safe_methods_and_valid_unsafe_same_origin_and_allowed_origi
         },
         # Unlisted cross-origin
         {"Origin": "https://evil.example.com", "X-Requested-With": "XMLHttpRequest"},
+        # Malformed bracketed IPv6 Origin (must return 403, never 500)
+        {"Origin": "http://[invalid", "X-Requested-With": "XMLHttpRequest"},
+        {"Origin": "https://bad]", "X-Requested-With": "XMLHttpRequest"},
+        {"Origin": "http://[1:2:3]", "X-Requested-With": "XMLHttpRequest"},
+        # Trailing netloc junk after IPv6 literal
+        {"Origin": "http://[::1].evil.com", "X-Requested-With": "XMLHttpRequest"},
+        {"Origin": "http://[::1]evil", "X-Requested-With": "XMLHttpRequest"},
+        {"Origin": "http://[::1]]", "X-Requested-With": "XMLHttpRequest"},
+        # Malformed bracketed IPv6 Host (must return 403, never 500)
+        {
+            "Host": "[bad",
+            "Origin": "https://allowed.example.com",
+            "X-Requested-With": "XMLHttpRequest",
+        },
+        {
+            "Host": "[::1].evil.com",
+            "Origin": "http://[::1]",
+            "X-Requested-With": "XMLHttpRequest",
+        },
     ],
 )
 def test_csrf_rejects_invalid_unsafe_requests(headers: dict[str, str]) -> None:

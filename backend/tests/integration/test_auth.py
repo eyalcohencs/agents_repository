@@ -1212,6 +1212,28 @@ def test_csrf_middleware_enforcement_on_unsafe_methods(
                     "X-Requested-With": "XMLHttpRequest",
                 },
             ),
+            (
+                "malformed bracketed IPv6 Origin",
+                {
+                    "Origin": "http://[invalid",
+                    "X-Requested-With": "XMLHttpRequest",
+                },
+            ),
+            (
+                "IPv6 Origin with trailing netloc junk",
+                {
+                    "Origin": "http://[::1].evil.example",
+                    "X-Requested-With": "XMLHttpRequest",
+                },
+            ),
+            (
+                "malformed bracketed IPv6 Host",
+                {
+                    "Host": "[bad",
+                    "Origin": allowed_origin,
+                    "X-Requested-With": "XMLHttpRequest",
+                },
+            ),
         ]
 
         # Enforce across POST, PATCH, and DELETE
