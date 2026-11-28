@@ -287,7 +287,7 @@ flowchart TD
 
 *(All four tasks `T-010`, `T-011`, `T-012`, `T-013` start concurrently once `T-009` is `DONE`.)*
 
-- [ ] **T-010: Backend Auth, Multi-Tab Sessions, Password Policy & RBAC** *(Early Security Review)*
+- [x] **T-010: Backend Auth, Multi-Tab Sessions, Password Policy & RBAC** *(Early Security Review)*
   - **Start Dependencies:** `T-009`
   - **Completion Dependencies:** `T-009`
   - **Owned Paths:** `backend/app/auth/`, `backend/app/users/`, `backend/tests/integration/test_auth.py`
@@ -297,7 +297,7 @@ flowchart TD
   - **POC / Approval Gate:** Early `security-auditor` check before `VERIFIED`
   - **Definition of Done:** All auth unit + integration tests and early security audit pass.
 
-- [ ] **T-011: Durable File Storage, Safe Cleanup & Abuse Protection Middleware** *(Early Security Review)*
+- [x] **T-011: Durable File Storage, Safe Cleanup & Abuse Protection Middleware** *(Early Security Review)*
   - **Start Dependencies:** `T-009`
   - **Completion Dependencies:** `T-009`
   - **Owned Paths:** `backend/app/integrations/storage/`, `backend/app/core/rate_limit.py`, `backend/app/workers/cleanup_jobs.py`, `backend/tests/integration/test_storage_limits.py`
@@ -307,7 +307,7 @@ flowchart TD
   - **POC / Approval Gate:** Early `security-auditor` check before `VERIFIED`
   - **Definition of Done:** Concurrent confirm-vs-cleanup, storage-failure rollback, and rate/draft-limit tests pass.
 
-- [ ] **T-012: Worker Infrastructure, Lease Heartbeat, Reconciler & Operational Alerts** *(Early Security Review)*
+- [x] **T-012: Worker Infrastructure, Lease Heartbeat, Reconciler & Operational Alerts** *(Early Security Review)*
   - **Start Dependencies:** `T-009`
   - **Completion Dependencies:** `T-009`
   - **Owned Paths:** `backend/app/workers/app.py`, `backend/app/workers/reconciler.py`, `backend/app/workers/lease.py`, `backend/tests/integration/test_worker_recovery.py`
