@@ -459,3 +459,58 @@ Executed live against `pgrouting/pgrouting:16-3.5-3.7` across `DEFAULT_SCALE_SPE
 
 #### 4. Defect & Strike Log (`T-009`)
 - Zero blocking bugs found; `dev-contracts` strikes used: `0/2`; debugger escalations: `0`.
+
+---
+
+## Batch 5: Auth, Durable Storage & Worker Infrastructure (`T-010`, `T-011`, `T-012`)
+
+**QA Engineer:** `qa-engineer`  
+**Verified Combined Merge Commit:** `7aaf516` (`batch-5-auth-storage-and-worker-infra`)  
+**Scope:** `T-010` (Auth, Multi-Tab Sessions, Password Policy & RBAC), `T-011` (Durable File Storage, Safe Cleanup & Abuse Protection), `T-012` (Worker Infrastructure, Lease Heartbeat, Reconciler & Operational Alerts)
+
+### 1. Combined Post-Merge Verification Results
+
+| Check | Command | Result | Details |
+|---|---|---|---|
+| Backend Lint | `backend/.venv/bin/ruff check .` | **PASS** | `All checks passed!` (0 errors) |
+| Backend Typecheck (`strict=true`) | `backend/.venv/bin/mypy app tests/unit/test_auth_unit.py tests/unit/test_storage_limits_unit.py tests/unit/test_worker_recovery_unit.py tests/integration/test_auth.py tests/integration/test_storage_limits.py tests/integration/test_worker_recovery.py` | **PASS** | `Success: no issues found in 71 source files` |
+| Full Backend Unit / Non-Integration Suite | `PYTHONPATH=. backend/.venv/bin/pytest -m "not integration" -v` | **PASS** | **`529 passed, 59 deselected in 63.13s`** (includes `68` `test_auth_unit.py` + `36` `test_storage_limits_unit.py` + `12` `test_worker_recovery_unit.py` + `37` `test_queue_poc.py` unit tests) |
+| Combined Batch 5 Live PostGIS/pgRouting Testcontainers Suite | `PYTHONPATH=. backend/.venv/bin/pytest -v -m integration tests/integration/test_auth.py tests/integration/test_storage_limits.py tests/integration/test_worker_recovery.py` | **PASS** | **`26 passed in 60.46s`** against `pgrouting/pgrouting:16-3.5-3.7` + Alembic `upgrade head` (`11` `test_auth.py` + `9` `test_storage_limits.py` + `6` `test_worker_recovery.py`) |
+| Queue POC Regression (`T-005` Compatibility) | `PYTHONPATH=. backend/.venv/bin/pytest -v tests/poc/test_queue_poc.py` | **PASS** | **`46 passed`** (`37` unit + `9` live Testcontainers integration in `30.59s`; `queue_poc.py` untouched) |
+
+### 2. Per-Task Live Testcontainers Coverage & AC Traceability
+
+#### 2.1 `T-010` — Auth, Multi-Tab Sessions, Password Policy & RBAC (`tests/integration/test_auth.py`, 11/11 PASS; `tests/unit/test_auth_unit.py`, 68/68 PASS)
+- **`AC-2` & `AC-3`:** Strict FR-001 validation (17-char names, digits/short usernames, 3/17-char & missing-class passwords, disallowed `#`, NUL bytes, extra `user_type` mass-assignment rejection -> `422 VALIDATION_ERROR`); valid registration returns `201 succeed`, forces `user_type = 'regular'`, defaults `preferred_language = 'he'`, supports `'en'`, and signs in immediately.
+- **`AC-4`:** Distinct `409 USERNAME_TAKEN` vs case-insensitive `409 EMAIL_TAKEN` verified sequentially and under true concurrent `ThreadPoolExecutor` + `Barrier(2)` duplicate-registration races.
+- **`AC-5`:** Real salted Argon2id (`$argon2id$v=19$m=65536,t=3,p=4$`) persisted with unique salts per user; SHA-256 `token_hash` stored in `sessions`; zero secret/hash leakage across `/api/auth/register`, `/api/auth/login`, `/api/auth/me`, and `/api/me/preferences`.
+- **`AC-8`:** Constant-time anti-enumeration login returns identical `401 INVALID_CREDENTIALS` (and zero cookies) for unknown username, wrong password, AND `inactive` account with correct password; live DB deactivation immediately blocks active sessions (`403 ACCOUNT_INACTIVE`) on `GET /api/auth/me` and `PATCH /api/me/preferences`.
+- **`AC-9` & `AC-10`:** Configurable `SESSION_TTL_DAYS` persisted in PostgreSQL, expired sessions rejected with `401 SESSION_EXPIRED`, and server-side logout revocation (`revoked_at`, cookie cleared) persists across engine disposal / fresh FastAPI app restart (`401 SESSION_REVOKED`).
+- **`AC-11`:** Multi-tab `expected_session_id` safety verified across `revoked`, `superseded` (stale Tab A retry preserves Tab B's fresh session & cookie), and `already_revoked`; strict cookie flags (`HttpOnly; SameSite=Lax; Path=/` + `Secure` when `cookie_secure=True`).
+- **`AC-13` & `AC-70`:** Live per-request `require_admin` RBAC (`401 UNAUTHORIZED`/`SESSION_REVOKED`/`SESSION_EXPIRED`, `403 FORBIDDEN` for `regular`, `403 ACCOUNT_INACTIVE` for `inactive`, `200` for `system`), with immediate DB role downgrade/deactivation enforcement.
+- **`AC-100`–`AC-103`:** `contribution_level` on `/api/auth/login` and `/api/auth/me` counts strictly `ACTIVE` uploads (excluding `DRAFT`/`PENDING`/`PROCESSING`/`RETRY`/`TECHNICAL_FAILED`/`REJECTED`), verified across exact boundaries (`0, 5, 6, 9, 10, 19, 20, 25`), automatic promotion on `PENDING -> ACTIVE`, terminal `Trail Master` (`next_level=None, tracks_to_next=None`), and `Trail Master` RBAC isolation (`403 FORBIDDEN`).
+- **`AC-111` & CSRF Middleware:** `PATCH /api/me/preferences` persists `he <-> en` across logout/fresh login and rejects invalid locales/extra keys (`422`); `CSRFMiddleware` enforces `X-Requested-With` + strict `Origin` across `POST`/`PATCH`/`DELETE` (blocking `null`, missing, mismatched, spoofed-prefix/userinfo/path, malformed bracketed IPv6, trailing IPv6 junk, and direct-HTTPS `X-Forwarded-Proto` downgrade with `403 CSRF_VALIDATION_FAILED`) while leaving `GET` unaffected.
+
+#### 2.2 `T-011` — Durable File Storage, Safe Cleanup & Abuse Protection (`tests/integration/test_storage_limits.py`, 9/9 PASS; `tests/unit/test_storage_limits_unit.py`, 36/36 PASS)
+- **`AC-91`:** Verified real syscall sequence (`tmp -> os.fsync(fd) -> os.replace -> os.fsync(dir_fd)`), zero `.tmp-*` leftovers, `.tmp-*` exclusion from `list_keys`, strict traversal/NUL/abs/escaping-symlink rejections, and local (`os.fsync`/`os.replace`) + `FakeS3Client` (non-200 HTTP status, missing `ETag`, exception) fault injection leaving zero partial files and zero DB references.
+- **`AC-92`:** Verified true 2-connection PostgreSQL concurrency (`SELECT ... FOR UPDATE` confirm vs `FOR UPDATE SKIP LOCKED` draft cleanup never deleting confirming rows/files), strict post-commit file unlinking (verified via fresh DB session inside storage delete observer), shared-ref retention against `uploads.original_ref` and `batch_files.source_ref`, non-draft & `batch_files` immunity, local + paginated S3 orphan sweeps honoring `ORPHAN_FILE_GRACE_MINUTES` and fail-closed DB-error safety, expired session cleanup retaining unexpired revoked rows (`AC-11`), `route_usage` cleanup expiring overdue `RESERVED` & clearing expired replays while **never deleting `CONSUMED` rows** (`AC-71`), and expired `idempotency_records` cleanup.
+- **`AC-88`:** Verified `RateLimitMiddleware` across all 8 auth/core endpoints returning `429 RATE_LIMITED` + `Retry-After`, untrusted `X-Forwarded-For` spoof resistance, `rate_limit` & concurrent `concurrency_limit` FastAPI `Depends` factories, real-PostgreSQL `enforce_active_draft_limit` with concurrent `User` row-lock serialization (`429 DRAFT_LIMIT_EXCEEDED`), and real-PostgreSQL `set_local_statement_timeout` cancelling `pg_sleep` (SQLSTATE `57014`) while rejecting `bool`/out-of-range inputs.
+
+#### 2.3 `T-012` — Worker Infrastructure, Lease Heartbeat, Reconciler & Operational Alerts (`tests/integration/test_worker_recovery.py`, 6/6 PASS; `tests/unit/test_worker_recovery_unit.py`, 12/12 PASS)
+- **Transactional Queue Infra (`AC-58`–`AC-60`):** Verified native `procrastinate.SyncPsycopgConnector` same-connection SQLAlchemy commit/rollback atomicity (zero phantom jobs on rollback) across `user_uploads`, `batch_files`, `emails`, and `maintenance`, plus duplicate `queueing_lock` rejection (`AlreadyEnqueued`).
+- **`AC-90`:** Verified live Procrastinate 3 worker dequeues `user_uploads` (`priority=100`) strictly ahead of queued `batch_files` (`priority=10`) without preempting an in-flight `batch_files` job.
+- **`AC-63` & `AC-79`:** Verified mid-`PROCESSING` crash recovery for both `uploads` and `batch_files` (`RETRY` reclamation + clean recovery to `ACTIVE`/`COMPLETED` with zero duplicate graph writes), healthy long-running `LeaseHeartbeatThread` preventing false reclamation even when `processing_started_at` exceeds lease + lease-loss auto-stop, aged orphaned `PENDING`/`RETRY` re-enqueue via indexed `procrastinate_jobs.queueing_lock`, and attempt exhaustion (`TECHNICAL_FAILED` preserving credit / `FAILED`) with verified post-commit `OperationalAlertHook` dispatch and zero PII/filenames/stack traces.
+- **`AC-80`:** Verified universal stale-worker fencing (`StaleAttemptError` + savepoint rollback of `pre_commit_work`) across all 4 `uploads` transitions (`ACTIVE`/`REJECTED`/`RETRY`/`TECHNICAL_FAILED`), all 4 `batch_files` transitions (`COMPLETED`/`SKIPPED`/`RETRY`/`FAILED`), and both lease renewals.
+
+### 3. Batch 5 Architectural Resolutions, Security Audits & Code Reviews
+
+- **Pragmatic Batch 5 Architecture Resolutions (`#3`):** Added `argon2-cffi>=23.1.0,<26.0` to `backend/pyproject.toml`; implemented `S3FileStorageAdapter` against typed `S3ClientProtocol` + `FakeS3Client` (lazy `boto3` import, zero unused dependency); kept `app/core/config.py`, `app/main.py`, `app/core/models.py`, and `app/workers/__init__.py` untouched via module-scoped `BaseSettings`; enforced both distinct queues AND explicit numeric Procrastinate 3 priorities (`100 > 10 > 5 > 0`).
+- **Early Security Audit Verdicts (`security-auditor`):**
+  - `T-010`: **APPROVED** (`#15`, delta `#28` — **0 Critical / 0 High / 0 Medium / 0 Low remaining** after `f59b9e8` hardened `normalize_origin` against malformed/trailing-junk bracketed IPv6 and failed closed on direct-HTTPS `X-Forwarded-Proto: http` downgrade).
+  - `T-011`: **APPROVED** (`#22` — 0 Critical / 0 High; 1 Medium + 1 Low non-blocking notes carried forward to `T-020`: join multi-header `X-Forwarded-For` values with `", "` in `rate_limit.py`, and optionally reject in-root symlinks / use `O_NOFOLLOW` in `local.py:read_bytes`).
+  - `T-012`: **APPROVED** (`#17` — 0 Critical / 0 High / 0 Medium; 2 Low defense-in-depth notes: strip `\r`/`\n` in `StructuredLogAlertHook.emit` and mirror `<= 32` concurrency cap in `run_worker`).
+- **Code Review Verdicts (`code-reviewer`):**
+  - `T-010`: Initial `CHANGES_REQUESTED` (`#19`, `normalize_origin` IPv6 `ValueError` & netloc check) -> resolved in `f59b9e8` -> **APPROVED** (`#30`).
+  - `T-011`: **APPROVED** (`#26`, noting same multi-header `X-Forwarded-For` follow-up + minor `max_buckets` existing-key eviction guard for `T-020`).
+  - `T-012`: **APPROVED** (`#33`, 0 Critical / 0 High / 0 Medium).
+- **Batch 5 Defect & Strike Log:** `dev-auth`: `0/2` QA strikes (1 code-review fix resolved in 1 cycle); `dev-storage` (`T-011` & `T-012`): `0/2` QA strikes; debugger escalations: `0`.
