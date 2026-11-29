@@ -317,7 +317,7 @@ flowchart TD
   - **POC / Approval Gate:** Early `security-auditor` check before `VERIFIED`
   - **Definition of Done:** Worker crash, lease renewal, fencing, and priority integration tests pass.
 
-- [ ] **T-013: Shared Frontend Foundation (i18n + RTL/LTR, Shell, Auth State, HTTP Interceptors, Shared Map & UI Primitives)**
+- [x] **T-013: Shared Frontend Foundation (i18n + RTL/LTR, Shell, Auth State, HTTP Interceptors, Shared Map & UI Primitives)**
   - **Start Dependencies:** `T-009`
   - **Completion Dependencies:** `T-009`
   - **Owned Paths:** `frontend/src/app/core/`, `frontend/src/app/shared/map/`, `frontend/src/app/shared/ui/`, `frontend/src/assets/i18n/shared/`
@@ -385,7 +385,7 @@ flowchart TD
   - **POC / Approval Gate:** Early `security-auditor` check before `VERIFIED`
   - **Definition of Done:** Snapshot-consistent ETag, auth-first `304`, config rollback, and field-redaction tests pass.
 
-- [ ] **T-019: Legacy User Account Migration Tooling & Verification**
+- [x] **T-019: Legacy User Account Migration Tooling & Verification**
   - **Start Dependencies:** `T-008`, `T-010`
   - **Completion Dependencies:** `T-008`, `T-010`
   - **Owned Paths:** `backend/app/migration/`, `backend/tests/integration/test_user_migration.py`
@@ -395,7 +395,7 @@ flowchart TD
   - **POC / Approval Gate:** None (executed against real legacy DB in `T-029`)
   - **Definition of Done:** Migration CLI and integration tests pass on synthetic legacy fixtures.
 
-- [ ] **T-030: POC 4 & Backend Map Location Search (`GeocodingProvider` Evaluation & `GET /api/map/search`)**
+- [x] **T-030: POC 4 & Backend Map Location Search (`GeocodingProvider` Evaluation & `GET /api/map/search`)**
   - **Start Dependencies:** `T-009`, `T-010`, `T-011`
   - **Completion Dependencies:** `T-009`, `T-010`, `T-011`
   - **Owned Paths:** `backend/app/integrations/geocoding/`, `backend/app/search/`, `backend/tests/poc/test_geocoding_poc.py`, `backend/tests/integration/test_search.py`
