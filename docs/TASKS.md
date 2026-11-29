@@ -335,7 +335,7 @@ flowchart TD
 
 #### Backend Feature Workstreams
 
-- [ ] **T-014: Ingestion Pipeline, Separated Provenance (`ingestion_runs`) & Durable Batch Imports**
+- [x] **T-014: Ingestion Pipeline, Separated Provenance (`ingestion_runs`) & Durable Batch Imports**
   - **Start Dependencies:** `T-009`, `T-011`, `T-012` *(uses `T-003` pure domain geo functions)*
   - **Completion Dependencies:** `T-009`, `T-011`, `T-012`
   - **Owned Paths:** `backend/app/ingestion/`, `backend/app/workers/ingestion_jobs.py`, `backend/app/integrations/mail/`, `backend/tests/integration/test_ingestion_batch.py`
@@ -345,7 +345,7 @@ flowchart TD
   - **POC / Approval Gate:** None beyond `T-007`
   - **Definition of Done:** All ingestion, provenance, interrupted-batch, priority, and mail-decoupling integration tests pass.
 
-- [ ] **T-015: User Uploads, Canonical Duplicate Policy, Eligibility, Grace & Owned Free-Allowance Replay** *(Early Security Review)*
+- [x] **T-015: User Uploads, Canonical Duplicate Policy, Eligibility, Grace & Owned Free-Allowance Replay** *(Early Security Review)*
   - **Start Dependencies:** `T-009`, `T-010`, `T-011`, `T-012` *(starts against `IngestionService` contract)*
   - **Completion Dependencies:** `T-014` *(real ingestion integration)*
   - **Owned Paths:** `backend/app/tracks/`, `backend/app/eligibility/`, `backend/tests/integration/test_uploads_entitlement.py`
@@ -355,7 +355,7 @@ flowchart TD
   - **POC / Approval Gate:** Early `security-auditor` check before `VERIFIED`
   - **Definition of Done:** All upload, concurrency, grace, allowance-race, replay, and real-ingestion integration tests pass.
 
-- [ ] **T-016: Exact Full-Graph Hybrid Routing Service & Endpoint**
+- [x] **T-016: Exact Full-Graph Hybrid Routing Service & Endpoint**
   - **Start Dependencies:** `T-004`, `T-009`, `T-011` *(starts against `EligibilityService` stub & `RoutingProvider` contract)*
   - **Completion Dependencies:** `T-015` *(real entitlement & replay integration)*
   - **Owned Paths:** `backend/app/routing/`, `backend/tests/integration/test_routing.py`
