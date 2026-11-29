@@ -1,0 +1,141 @@
+{
+  "app": {
+    "name": "OnTrack",
+    "skipToContent": "Skip to main content"
+  },
+  "nav": {
+    "greeting": "Hello, {{firstName}} {{lastName}}",
+    "home": "Track Map",
+    "myTracks": "My Tracks",
+    "myRoutes": "My Routes",
+    "admin": "Admin",
+    "logout": "Logout",
+    "login": "Login",
+    "register": "Register",
+    "legal": "Privacy & Terms of Use",
+    "languageSwitcherLabel": "Select language",
+    "mainNavigation": "Main navigation"
+  },
+  "language": {
+    "he": "עברית",
+    "en": "EN",
+    "switchToHe": "Switch to Hebrew",
+    "switchToEn": "Switch to English"
+  },
+  "auth": {
+    "localLogoutNotice": "You have been logged out locally. Server confirmation could not be reached and will complete automatically once connectivity returns."
+  },
+  "health": {
+    "serverDown": "Server is down, please try again later.",
+    "contactSupport": "Contact support if needed"
+  },
+  "loading": {
+    "default": "Loading..."
+  },
+  "difficulty": {
+    "legendTitle": "Trail Difficulty",
+    "level1": "Easy (1)",
+    "level2": "Moderate (2)",
+    "level3": "Hard (3)",
+    "externalConnector": "External connector",
+    "externalConnectorNote": "External connector — 4x4 passability unverified"
+  },
+  "contributionLevels": {
+    "explorer": "Explorer",
+    "adventurer": "Adventurer",
+    "trailblazer": "Trailblazer",
+    "trail_master": "Trail Master",
+    "activeTracksCount": "{{count}} active tracks",
+    "tracksToNext": "{{remaining}} more to {{nextLevel}}",
+    "maxLevelReached": "Highest level reached"
+  },
+  "comingSoon": {
+    "badge": "Coming Soon",
+    "defaultMessage": "This feature is coming soon.",
+    "save_route": {
+      "label": "Save Route",
+      "description": "Save generated routes for later access — coming soon!"
+    },
+    "my_routes": {
+      "label": "My Routes",
+      "description": "View and manage your saved routes — coming soon!"
+    },
+    "add_waypoint": {
+      "label": "Add Waypoint",
+      "description": "Add custom intermediate waypoints to your route — coming soon!"
+    },
+    "ai_route_planner": {
+      "label": "AI Route Planner",
+      "description": "Multi-Stop AI Planning — coming soon!"
+    }
+  },
+  "map": {
+    "modeLabel": "Map interaction mode",
+    "modePlan": "Plan Route",
+    "modeRate": "Rate Trails",
+    "zoomInHint": "Zoom in to level {{minZoom}} or closer to view and rate trail segments.",
+    "attribution": "Israel Hiking Map",
+    "startMarker": "Start point",
+    "finishMarker": "Finish point",
+    "searchMarker": "Search location",
+    "canvasRegionLabel": "Interactive off-road trail map"
+  },
+  "dialog": {
+    "close": "Close",
+    "confirm": "Confirm",
+    "cancel": "Cancel"
+  },
+  "form": {
+    "required": "Required",
+    "optional": "Optional"
+  },
+  "rejections": {
+    "DEGENERATE_GEOMETRY": "The uploaded track does not contain valid continuous geometry.",
+    "OUTSIDE_SERVICE_AREA": "The uploaded track falls outside the supported service area.",
+    "QUALITY_RULE_FAILED": "The uploaded track did not pass network quality rules."
+  },
+  "errors": {
+    "BAD_REQUEST": "Invalid request. Please check your input and try again.",
+    "UNAUTHORIZED": "Please sign in to perform this action.",
+    "FORBIDDEN": "You do not have permission to perform this action.",
+    "NOT_FOUND": "The requested resource was not found.",
+    "METHOD_NOT_ALLOWED": "This request method is not allowed.",
+    "CONFLICT": "A data conflict occurred. Please refresh and try again.",
+    "VALIDATION_ERROR": "Some provided fields are invalid.",
+    "RATE_LIMITED": "Too many requests. Please wait and try again.",
+    "RATE_LIMITED_RETRY": "Too many requests. Please try again in {{seconds}} seconds.",
+    "INTERNAL_ERROR": "An unexpected server error occurred. Please try again later.",
+    "SERVICE_UNAVAILABLE": "The service is temporarily unavailable. Please try again later.",
+    "INVALID_CREDENTIALS": "Invalid username or password.",
+    "USERNAME_TAKEN": "This username is already taken.",
+    "EMAIL_TAKEN": "This email address is already registered.",
+    "SESSION_EXPIRED": "Your session has expired. Please sign in again.",
+    "SESSION_REVOKED": "Your session has been revoked. Please sign in again.",
+    "ACCOUNT_INACTIVE": "Your account is inactive. Please contact support.",
+    "CSRF_VALIDATION_FAILED": "Security check failed. Please retry your request.",
+    "ROUTE_NOT_ALLOWED": "Route planning is currently locked. Upload off-road tracks to unlock route creation.",
+    "RESERVATION_EXPIRED": "Your route planning reservation expired. Please try again.",
+    "REQUEST_ID_EXPIRED": "The request identifier expired. Please submit a new request.",
+    "REQUEST_ID_CONFLICT": "This request identifier was already used for a different request.",
+    "REQUEST_IN_FLIGHT": "An identical request is already in progress. Please wait.",
+    "IDEMPOTENCY_KEY_MISMATCH": "The idempotency key does not match the original request.",
+    "EMPTY_FILE": "The uploaded file is empty.",
+    "UNSUPPORTED_FORMAT": "Unsupported file format. Please upload a GPX, KML, or TWL file.",
+    "MALFORMED_XML": "The uploaded XML file is malformed.",
+    "UNSAFE_XML": "The file was rejected for security reasons (unsafe XML).",
+    "INVALID_COORDINATE": "The file contains invalid coordinates.",
+    "DEGENERATE_GEOMETRY": "The file does not contain valid track geometry.",
+    "FILE_TOO_LARGE": "The file exceeds the maximum allowed size.",
+    "TOO_MANY_POINTS": "The file contains too many track points.",
+    "DRAFT_LIMIT_EXCEEDED": "You have reached the maximum number of active upload drafts.",
+    "DUPLICATE_UPLOAD": "An identical track file has already been uploaded.",
+    "STORAGE_FAILURE": "Could not store the file. Please try again later.",
+    "ROUTING_PROVIDER_ERROR": "The external routing service failed. Please try again later.",
+    "ROUTING_PROVIDER_QUOTA": "The external routing quota is temporarily exhausted. Please try again later.",
+    "ROUTE_CONTINUITY_FAILED": "Could not build a continuous route between the selected points.",
+    "GEOCODING_PROVIDER_ERROR": "The location search service is currently unavailable. Please try again.",
+    "GEOCODING_PROVIDER_QUOTA": "The location search quota is temporarily exhausted. Please try again later.",
+    "VIEWPORT_TOO_LARGE": "The map area is too wide. Please zoom in.",
+    "BATCH_IMPORT_ALREADY_RUNNING": "A batch import job is already running."
+  }
+}

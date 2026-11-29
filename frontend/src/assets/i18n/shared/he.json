@@ -1,0 +1,141 @@
+{
+  "app": {
+    "name": "OnTrack",
+    "skipToContent": "דלג לתוכן הראשי"
+  },
+  "nav": {
+    "greeting": "שלום, {{firstName}} {{lastName}}",
+    "home": "מפת מסלולים",
+    "myTracks": "המסלולים שלי",
+    "myRoutes": "הנתיבים שלי",
+    "admin": "ניהול",
+    "logout": "התנתקות",
+    "login": "התחברות",
+    "register": "הרשמה",
+    "legal": "פרטיות ותנאי שימוש",
+    "languageSwitcherLabel": "בחירת שפה",
+    "mainNavigation": "ניווט ראשי"
+  },
+  "language": {
+    "he": "עברית",
+    "en": "EN",
+    "switchToHe": "מעבר לעברית",
+    "switchToEn": "Switch to English"
+  },
+  "auth": {
+    "localLogoutNotice": "התנתקת מקומית מהמכשיר. השרת לא היה זמין לאישור סיום ההתחברות, והבקשה תושלם אוטומטית עם חזרת החיבור."
+  },
+  "health": {
+    "serverDown": "השרת אינו זמין כרגע, אנא נסו שוב מאוחר יותר.",
+    "contactSupport": "צרו קשר עם התמיכה במידת הצורך"
+  },
+  "loading": {
+    "default": "טוען..."
+  },
+  "difficulty": {
+    "legendTitle": "רמות קושי שטח",
+    "level1": "קל (1)",
+    "level2": "בינוני (2)",
+    "level3": "קשה (3)",
+    "externalConnector": "מקטע קישור חיצוני",
+    "externalConnectorNote": "מקטע קישור חיצוני — עבירות 4x4 אינה מאומתת"
+  },
+  "contributionLevels": {
+    "explorer": "חוקר שטח",
+    "adventurer": "הרפתקן",
+    "trailblazer": "פורץ דרך",
+    "trail_master": "מאסטר שטח",
+    "activeTracksCount": "{{count}} מסלולים פעילים",
+    "tracksToNext": "עוד {{remaining}} ל{{nextLevel}}",
+    "maxLevelReached": "הגעת לדרגה הגבוהה ביותר"
+  },
+  "comingSoon": {
+    "badge": "בקרוב",
+    "defaultMessage": "תכונה זו תהיה זמינה בקרוב.",
+    "save_route": {
+      "label": "שמירת מסלול",
+      "description": "שמירת מסלולים מחושבים לשימוש חוזר — בקרוב!"
+    },
+    "my_routes": {
+      "label": "הנתיבים שלי",
+      "description": "ניהול נתיבים שמורים — בקרוב!"
+    },
+    "add_waypoint": {
+      "label": "הוספת נקודת ביניים",
+      "description": "הוספת נקודות ביניים מותאמות למסלול — בקרוב!"
+    },
+    "ai_route_planner": {
+      "label": "מתכנן מסלולים AI",
+      "description": "תכנון AI מרובה תחנות (Multi-Stop AI Planning) — בקרוב!"
+    }
+  },
+  "map": {
+    "modeLabel": "מצב אינטראקציה במפה",
+    "modePlan": "תכנון מסלול",
+    "modeRate": "דירוג שבילים",
+    "zoomInHint": "התקרבו לרמת זום {{minZoom}} ומעלה כדי להציג ולדרג שבילי שטח.",
+    "attribution": "Israel Hiking Map",
+    "startMarker": "נקודת התחלה",
+    "finishMarker": "נקודת סיום",
+    "searchMarker": "מיקום חיפוש",
+    "canvasRegionLabel": "מפת שבילי שטח אינטראקטיבית"
+  },
+  "dialog": {
+    "close": "סגירה",
+    "confirm": "אישור",
+    "cancel": "ביטול"
+  },
+  "form": {
+    "required": "שדה חובה",
+    "optional": "אופציונלי"
+  },
+  "rejections": {
+    "DEGENERATE_GEOMETRY": "הקובץ אינו מכיל גאומטריית מסלול תקינה ורציפה.",
+    "OUTSIDE_SERVICE_AREA": "המסלול נמצא מחוץ לאזור השירות הנתמך.",
+    "QUALITY_RULE_FAILED": "המסלול לא עמד בכללי האיכות הנדרשים לקליטה ברשת."
+  },
+  "errors": {
+    "BAD_REQUEST": "הבקשה אינה תקינה. אנא בדקו את הפרטים ונסו שוב.",
+    "UNAUTHORIZED": "נדרשת התחברות כדי לבצע פעולה זו.",
+    "FORBIDDEN": "אין לך הרשאה לבצע פעולה זו.",
+    "NOT_FOUND": "המשאב המבוקש לא נמצא.",
+    "METHOD_NOT_ALLOWED": "שיטת הבקשה אינה נתמכת.",
+    "CONFLICT": "התגלתה התנגשות בנתונים. אנא רעננו ונסו שוב.",
+    "VALIDATION_ERROR": "חלק מהנתונים שהוזנו אינם תקינים.",
+    "RATE_LIMITED": "בוצעו יותר מדי בקשות. אנא המתינו ונסו שוב.",
+    "RATE_LIMITED_RETRY": "בוצעו יותר מדי בקשות. אנא נסו שוב בעוד {{seconds}} שניות.",
+    "INTERNAL_ERROR": "אירעה שגיאה פנימית בשרת. אנא נסו שוב מאוחר יותר.",
+    "SERVICE_UNAVAILABLE": "השירות אינו זמין זמנית. אנא נסו שוב מאוחר יותר.",
+    "INVALID_CREDENTIALS": "שם המשתמש או הסיסמה שגויים.",
+    "USERNAME_TAKEN": "שם המשתמש כבר תפוס.",
+    "EMAIL_TAKEN": "כתובת האימייל כבר רשומה במערכת.",
+    "SESSION_EXPIRED": "פג תוקף ההתחברות. אנא התחברו מחדש.",
+    "SESSION_REVOKED": "ההתחברות בוטלה. אנא התחברו מחדש.",
+    "ACCOUNT_INACTIVE": "החשבון אינו פעיל. אנא פנו לתמיכה.",
+    "CSRF_VALIDATION_FAILED": "אימות אבטחה נכשל. אנא נסו שוב.",
+    "ROUTE_NOT_ALLOWED": "לא ניתן לחשב מסלול כרגע. העלו מסלולי שטח כדי לפתוח תכנון מסלולים.",
+    "RESERVATION_EXPIRED": "פג תוקף הזמנת תכנון המסלול. אנא נסו שוב.",
+    "REQUEST_ID_EXPIRED": "פג תוקף מזהה הבקשה. אנא שלחו בקשה חדשה.",
+    "REQUEST_ID_CONFLICT": "מזהה הבקשה כבר שימש לבקשה אחרת.",
+    "REQUEST_IN_FLIGHT": "בקשה זהה כבר נמצאת בעיבוד. אנא המתינו.",
+    "IDEMPOTENCY_KEY_MISMATCH": "מפתח האימות אינו תואם לפרטי הבקשה המקורית.",
+    "EMPTY_FILE": "הקובץ שהועלה ריק.",
+    "UNSUPPORTED_FORMAT": "פורמט הקובץ אינו נתמך. יש להעלות קובץ GPX, KML או TWL.",
+    "MALFORMED_XML": "מבנה קובץ ה-XML אינו תקין.",
+    "UNSAFE_XML": "הקובץ נדחה מסיבות אבטחה (XML לא בטוח).",
+    "INVALID_COORDINATE": "הקובץ מכיל קואורדינטות לא תקינות.",
+    "DEGENERATE_GEOMETRY": "הקובץ אינו מכיל גאומטריית מסלול תקינה.",
+    "FILE_TOO_LARGE": "גודל הקובץ חורג מהמגבלה המותרת.",
+    "TOO_MANY_POINTS": "הקובץ מכיל יותר מדי נקודות מסלול.",
+    "DRAFT_LIMIT_EXCEEDED": "חרגת ממכסת טיוטות ההעלאה הפעילות.",
+    "DUPLICATE_UPLOAD": "קובץ זהה כבר הועלה בעבר.",
+    "STORAGE_FAILURE": "שגיאה בשמירת הקובץ. אנא נסו שוב מאוחר יותר.",
+    "ROUTING_PROVIDER_ERROR": "שירות הניתוב החיצוני נכשל. אנא נסו שוב מאוחר יותר.",
+    "ROUTING_PROVIDER_QUOTA": "מכסת שירות הניתוב מוצתה זמנית. אנא נסו שוב מאוחר יותר.",
+    "ROUTE_CONTINUITY_FAILED": "לא ניתן היה לבנות מסלול רציף בין הנקודות שנבחרו.",
+    "GEOCODING_PROVIDER_ERROR": "שירות חיפוש המיקומים אינו זמין כרגע. אנא נסו שוב.",
+    "GEOCODING_PROVIDER_QUOTA": "מכסת חיפוש המיקומים מוצתה זמנית. אנא נסו שוב מאוחר יותר.",
+    "VIEWPORT_TOO_LARGE": "אזור התצוגה רחב מדי. אנא התקרבו במפה.",
+    "BATCH_IMPORT_ALREADY_RUNNING": "תהליך ייבוא אצווה כבר פועל כעת."
+  }
+}
