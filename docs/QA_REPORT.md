@@ -633,3 +633,58 @@ Executed live against `pgrouting/pgrouting:16-3.5-3.7` across `DEFAULT_SCALE_SPE
   - `T-015`: `0` production bugs (`0/2` QA strikes).
   - `T-016`: `0` production bugs (`0/2` QA strikes).
   - Debugger escalations: `0`.
+
+---
+
+## Batch 8: Edge Ratings, Viewport Network, Admin APIs & Backend Integration Checkpoint (`T-017`, `T-018`, `T-020`)
+
+**QA Engineer:** `qa-engineer`  
+**Branch:** `batch-8-ratings-viewport-admin-and-backend-checkpoint`  
+**Landed Atomic Checkpoint Commits:**
+- `T-017`: `2a2389c` (Concurrent Edge Difficulty Ratings & Validated Viewport Network APIs)
+- `T-018`: `5bbbed0` (Admin Runtime Config, Read-Only Users Directory & Snapshot-Consistent ETag All-Data Map)
+- `T-020`: `59416ea` (Backend Integration Checkpoint, Full 12-Router / 23-Operation Wiring, Middleware Ordering & OpenAPI/Angular Client Sync)
+
+### 1. Combined Batch 8 Verification Results
+
+| Check | Command | Result | Details |
+|---|---|---|---|
+| Backend Lint (Full) | `cd backend && .venv/bin/ruff check .` | **PASS** | `All checks passed!` (exit 0) |
+| Backend Typecheck (`strict=true`) | `cd backend && .venv/bin/mypy app tests/integration/test_backend_checkpoint.py` | **PASS** | `Success: no issues found in 121 source files` (exit 0; T-017 & T-018 integration files also verified 0 errors via `mypy`) |
+| OpenAPI & Angular Client Codegen Sync | `cd backend && .venv/bin/python -m app.contracts.codegen --check` | **PASS** | Exit 0 (`0` bytes diff on `backend/openapi.json` and `frontend/src/app/api-client/`) |
+| `T-017` + `T-018` Unit + Live PostGIS/pgRouting Suite (`2a2389c`, `5bbbed0`) | `cd backend && .venv/bin/pytest tests/unit/test_ratings_network_unit.py tests/unit/test_admin_unit.py tests/integration/test_ratings_network.py tests/integration/test_admin.py -q` | **PASS** | **`60 passed`** (`11` T-017 unit + `27` T-018 unit + `14` T-017 integration + `8` T-018 integration, `0` failed, `0` skipped, `62.42s`) |
+| `T-020` Backend Checkpoint Live PostGIS/pgRouting Suite (`59416ea`) | `cd backend && .venv/bin/pytest tests/integration/test_backend_checkpoint.py -q` | **PASS** | **`4 passed`** (`0` failed, `0` skipped, `25.03s`) |
+| Full Backend Unit + Live PostGIS/pgRouting Suite (Phases 1–5) | `cd backend && .venv/bin/pytest tests/unit tests/integration -q` | **PASS** | **`663 passed`** (`563` unit + `100` live PostGIS/pgRouting integration tests across all backend modules, `0` failed, `0` skipped, `186.43s`) |
+| Frontend Typecheck, Lint & Unit Suite | `cd frontend && npm run typecheck && npm run lint && npm test` | **PASS** | `tsc --noEmit` 0 errors, `eslint .` 0 errors, `vitest run` **`11/11` files, `76/76` tests passed** (`25.29s`) |
+
+### 2. Per-Task Coverage & AC Traceability
+
+#### 2.1 `T-017` — Concurrent Edge Ratings & Validated Viewport Network APIs (`2a2389c`, 25/25 PASS)
+- **`AC-33`, `AC-34`, `AC-103` (Fallback, Mean/Half-Up Rounding & Equal Weighting):** Verified unrated edges fall back to `initial_difficulty` (default level `1` / upload `overall_difficulty`), real `T-014` edge reuse leaves `initial_difficulty` and explicit ratings untouched, first explicit rating replaces fallback without averaging with `initial_difficulty`; verified exact arithmetic mean and half-up rounding (`[1,3]->2`, `[1,2,2]->2`, `[1,1,2]->1`, `[1,2]->2`, `[2,3]->3`) across `PUT/GET /api/network/edges/{id}/rating` and `GET /api/network/edges`; verified `Trail Master` (20+ ACTIVE uploads) and `Explorer` (0 uploads) ratings are weighted strictly equally.
+- **`AC-74`, `AC-75`, `AC-76`, `AC-84`, `AC-85` (Auth, Concurrency & Lock Ordering):** Verified rating and viewport APIs succeed for authenticated users with `0` uploads and `FREE_ROUTE_CREATIONS=0` (not route-entitled) while granting `0` upload credit; enforced guest `401 UNAUTHORIZED`, revoked session `401`, inactive `403 ACCOUNT_INACTIVE`, unknown edge `404 NOT_FOUND`, and invalid payloads/path IDs `422`; verified one editable rating per `(edge_id, user_id)` with sequential & 8-thread concurrent same-user updates producing zero duplicates and strict atomic `graph_metadata.revision` increments; verified 10 distinct authenticated users concurrently rating the same edge (`report_count == 10`, exact mean `2.2`, zero lost updates, revisions `1..10`); verified concurrent `PUT` ratings alongside real `T-014` edge-reuse ingestion with zero permanent deadlocks, intact `initial_difficulty`/explicit ratings, and monotonic `graph_revision`.
+- **`AC-87`, `AC-88`, `AC-93` (Viewport Protection, Rate Limits & Privacy):** Verified country-wide/oversized bbox WITH forged `zoom=15` returns `422 VIEWPORT_TOO_LARGE`, malformed/inverted/out-of-range/`NaN`/`Inf` bbox returns `422 VALIDATION_ERROR`, `zoom < min_zoom` short-circuits with `edges=[]` and `truncated=False`, and `LIMIT+1` sets `truncated=True` with deterministic `ORDER BY edge_id ASC`; verified per-user sliding-window `429 RATE_LIMITED` + `Retry-After` and user isolation on both `GET /api/network/edges` and `PUT /api/network/edges/{id}/rating`; verified zero uploader or other-rater PII across all responses and caller-only `user_rating`.
+
+#### 2.2 `T-018` — Administrative APIs: Config, Users Directory & Snapshot-Consistent All-Data Map (`5bbbed0`, 35/35 PASS)
+- **`AC-13`, `AC-42` (Strict Admin RBAC & Users Directory):** Verified guest `401 UNAUTHORIZED`, `regular` `403 FORBIDDEN`, and `inactive` `403 ACCOUNT_INACTIVE` across all 5 `T-018` endpoints (`GET/PUT /api/admin/config`, `GET /api/admin/users`, `GET /api/admin/network/{edges,nodes}`); verified `GET /api/admin/users` projects only `{id, username, first_name, last_name, email, user_type}` ordered by `id ASC` with zero `password_hash`, `created_at`, or `preferred_language`.
+- **`AC-39`, `AC-41`, `AC-86`, `AC-93` (ACTIVE-Only GeoJSON, Single-Snapshot ETag Cache & Privacy):** Verified `DRAFT`/`PENDING`/`REJECTED` uploads and `upload_segments` are excluded from `/api/admin/network/{edges,nodes}`, RFC 7946 `[lng, lat]` coordinate order, finite `ele` (`[lng, lat, ele]`) vs `NULL`/`NaN` (`[lng, lat]`, `ele=None`), and zero uploader/rater PII; verified deterministic strong ETags, RFC 9110 `If-None-Match` (`304 Not Modified` on strong, `W/` weak, comma-separated lists, `*`) + `Cache-Control: private, no-cache`, automatic `200` invalidation with fresh ETag after real `T-014` ingestion AND after real `T-017` ratings, and auth-first `401`/`403` enforcement even when matching `If-None-Match` is sent; verified single `REPEATABLE READ READ ONLY` MVCC snapshot consistency both deterministically (pausing mid-transaction after reading `graph_metadata.revision` while concurrent rating + ingestion commit) and under concurrent HTTP read/write stress (ETag/revision never skews from geometry/ratings).
+- **`AC-46`, `AC-47`, `AC-77` (Atomic Runtime Config & Snapshot Immutability):** Verified `PUT /api/admin/config` persists raw JSONB scalar numbers (`jsonb_typeof(value) = 'number'`) immediately reflected in `GET /api/admin/config`, `load_entitlement_config` (`GET /api/me/entitlement`), and `load_snapping_config_from_db`, while leaving existing `sessions.grace_until`, `route_usage`, committed graph geometry, and `RETRY` `uploads.ingestion_config_snapshot` untouched (verified real `T-014` re-ingestion honors the `20/20` snapshot while new uploads adopt updated `5/5` config); verified `422` rejection of `0`/`-1`/non-numeric `str`/`bool`/`NaN`/`Infinity`/missing/extra fields leaving DB unchanged, atomic full rollback of all 5 keys on mid-transaction PostgreSQL trigger failure, and zero secret or non-canonical key exposure.
+
+#### 2.3 `T-020` — Backend Integration Checkpoint & Final OpenAPI Sync (`59416ea`, 663/663 Backend + 76/76 Frontend PASS)
+- **Full Application Wiring & OpenAPI Parity:** Verified single wired `create_app()` mounts all 12 routers covering all 23 unique `(method, path)` operations (`0` duplicates, `0` shadowed paths) matching committed `backend/openapi.json` (`operationId`s, `tags`, 2xx responses, `requestBody` presence, and shared schemas) and generated `frontend/src/app/api-client/` (`codegen --check` exit 0, frontend `typecheck`/`lint`/`vitest` 76/76 PASS).
+- **Middleware Ordering & Alembic Chain:** Verified `CSRFMiddleware` (outer) rejects cross-origin unsafe `POST /api/auth/login` probes with `403 CSRF_VALIDATION_FAILED` without consuming `RateLimitMiddleware` (inner) buckets, while valid same-origin bursts return `429 RATE_LIMITED` + `Retry-After`; verified single Alembic head `0002_production_schema`, 16 ORM tables on `Base.metadata`, and clean `upgrade head -> downgrade base -> upgrade head` round-trip on live PostGIS/pgRouting restoring all 16 tables, `edge_difficulty` view, `graph_metadata(id=1, revision=0)`, and all 5 canonical `app_config` rows.
+- **End-to-End Cross-Module Smoke Flow:** Verified full 13-step user & admin journey through ONE wired `create_app()` (`/api/health`, `/api/config/public`, register/login/me, preferences, entitlement, upload validate/confirm, My Tracks, real `T-014` ingestion, viewport edges, edge rating, hybrid route, Hebrew map search, admin config/users/ETag `200 -> 304 ->` rating invalidation `-> 200`, and logout `-> 401`).
+
+### 3. Batch 8 Reviews, Security Audits & Defect Log
+
+- **Code Review Verdicts (`code-reviewer`):**
+  - `T-017` & `T-018`: **APPROVED** (`#13`, 0 blocking defects across all 19 files).
+  - `T-020`: **APPROVED** (`#22`, 0 defects across all checkpoint wiring, Alembic, and test-helper diffs).
+- **Security Audit Verdicts (`security-auditor`):**
+  - `T-017` & `T-018` (Mandatory Early Security Review): **APPROVED** (`#14`, 0 security findings — SQL parameterization, live-DB auth/RBAC, auth-first caching, zero PII/secret leakage, bbox/zoom DoS & bounded cache protections verified).
+  - `T-020`: **APPROVED** (`#23`, 0 security findings — default `enable_csrf=True` + `enable_rate_limit=True`, outer CSRF -> inner RateLimit ordering, production docs suppression, and auth/RBAC across all 23 live routes verified).
+- **Non-Blocking Observation:** Legacy `backend/app/search/router.py` (`T-030`) declares only `200`/`422` in its FastAPI decorator (runtime error handling and canonical `backend/openapi.json` from `app/contracts/openapi_app.py` are unaffected).
+- **Batch 8 Defect & Strike Log:**
+  - `T-017`: `0` production bugs (`0/2` QA strikes).
+  - `T-018`: `0` production bugs (`0/2` QA strikes).
+  - `T-020`: `0` production bugs (`0/2` QA strikes).
+  - Debugger escalations: `0`.
