@@ -365,7 +365,7 @@ flowchart TD
   - **POC / Approval Gate:** Uses exact algorithm confirmed in `T-007`
   - **Definition of Done:** All hybrid routing branches, optimal-outside-bbox, concurrent routing during ingestion, and real-entitlement settlement tests pass.
 
-- [ ] **T-017: Concurrent Edge Ratings & Validated Viewport Network APIs** *(Early Security Review)*
+- [x] **T-017: Concurrent Edge Ratings & Validated Viewport Network APIs** *(Early Security Review)*
   - **Start Dependencies:** `T-009`, `T-010`, `T-011` *(starts against seeded `ACTIVE` edges)*
   - **Completion Dependencies:** `T-014` *(concurrent ingestion + rating integration)*
   - **Owned Paths:** `backend/app/ratings/`, `backend/app/network/`, `backend/tests/integration/test_ratings_network.py`
@@ -375,7 +375,7 @@ flowchart TD
   - **POC / Approval Gate:** Early `security-auditor` check before `VERIFIED`
   - **Definition of Done:** Concurrent 10-user ratings, concurrent rating+ingestion, forged-zoom bbox, and privacy tests pass.
 
-- [ ] **T-018: Administrative APIs (Config, Users Directory & Snapshot-Consistent All-Data Map)** *(Early Security Review)*
+- [x] **T-018: Administrative APIs (Config, Users Directory & Snapshot-Consistent All-Data Map)** *(Early Security Review)*
   - **Start Dependencies:** `T-009`, `T-010` *(starts against seeded graph & config)*
   - **Completion Dependencies:** `T-014`, `T-017` *(cache invalidation across ingestion & ratings)*
   - **Owned Paths:** `backend/app/admin/`, `backend/app/configuration/router.py`, `backend/tests/integration/test_admin.py`
@@ -453,7 +453,7 @@ flowchart TD
 
 ### Phase 5 — Integration Checkpoints & System Verification (Implementation Readiness)
 
-- [ ] **T-020: [Backend Integration Checkpoint] FastAPI Router Wiring, Final Migrations & Final OpenAPI Sync**
+- [x] **T-020: [Backend Integration Checkpoint] FastAPI Router Wiring, Final Migrations & Final OpenAPI Sync**
   - **Start Dependencies:** `T-010`, `T-011`, `T-012`, `T-014`, `T-015`, `T-016`, `T-017`, `T-018`, `T-019`, `T-030`
   - **Completion Dependencies:** Same
   - **Owned Paths:** `backend/app/main.py`, `backend/alembic/`, `backend/openapi.json`, `frontend/src/app/api-client/`
