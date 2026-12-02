@@ -31,7 +31,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Engine, create_engine, select, text
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.auth import AuthSettings, auth_router, get_auth_settings
+from app.auth import AuthSettings, get_auth_settings
 from app.contracts.common import ErrorCode, PreferredLanguage, UserRole
 from app.contracts.protocols import GeocodingProvider
 from app.core.config import Settings
@@ -39,7 +39,6 @@ from app.core.models import User
 from app.core.rate_limit import (
     RateLimitSettings,
     get_rate_limit_settings,
-    register_rate_limit_exception_handler,
 )
 from app.integrations.geocoding import (
     FakeGeocodingProvider,
@@ -50,9 +49,6 @@ from app.main import create_app
 from app.search import (
     get_geocoding_provider,
     reset_search_limiters,
-)
-from app.search import (
-    router as search_router,
 )
 from tests.conftest import build_alembic_config
 
@@ -110,23 +106,22 @@ def _build_test_app(
     geocoding_settings: GeocodingSettings | None = None,
     rate_limit_settings: RateLimitSettings | None = None,
 ) -> FastAPI:
-    """Build test FastAPI app mounting auth_router + search_router without touching app/main.py."""
+    """Build test FastAPI app via create_app with search/rate-limit overrides."""
     settings = Settings(app_env="test", database_url=database_url, cookie_secure=False)
-    app = create_app(settings=settings)
-    app.dependency_overrides[get_auth_settings] = lambda: AuthSettings()
+    app = create_app(
+        settings=settings,
+        auth_settings=AuthSettings(),
+        rate_limit_settings=rate_limit_settings,
+        enable_rate_limit=False,
+    )
     resolved_geo_settings = (
         geocoding_settings
         if geocoding_settings is not None
         else GeocodingSettings(_env_file=None)  # type: ignore[call-arg]
     )
     app.dependency_overrides[get_geocoding_settings] = lambda: resolved_geo_settings
-    if rate_limit_settings is not None:
-        app.dependency_overrides[get_rate_limit_settings] = lambda: rate_limit_settings
     if provider is not None:
         app.dependency_overrides[get_geocoding_provider] = lambda: provider
-    app.include_router(auth_router)
-    app.include_router(search_router)
-    register_rate_limit_exception_handler(app)
     return app
 
 

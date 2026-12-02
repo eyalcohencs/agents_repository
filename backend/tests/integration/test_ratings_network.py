@@ -53,18 +53,16 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Engine, create_engine, func, select, text
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.auth import AuthSettings, CSRFMiddleware, auth_router, get_auth_settings
+from app.auth import AuthSettings, get_auth_settings
 from app.configuration.models import DEFAULT_APP_CONFIG
 from app.contracts.common import ContributionLevelKey, ErrorCode, UploadStatus, UserRole
-from app.core.config import Settings, get_settings
+from app.core.config import Settings
 from app.core.models import Edge, EdgeRating, Upload, User, UserSession
 from app.core.rate_limit import (
     RateLimitSettings,
     get_rate_limit_settings,
-    register_rate_limit_exception_handler,
 )
 from app.domain.geo.parser import compute_file_sha256, parse_gpx
-from app.eligibility.router import router as eligibility_router
 from app.integrations.storage.local import LocalFileStorageAdapter
 from app.main import create_app
 from app.network import (
@@ -72,11 +70,7 @@ from app.network import (
     get_network_settings,
     reset_network_limiters,
 )
-from app.network import (
-    router as network_router,
-)
 from app.ratings import reset_ratings_limiters
-from app.ratings import router as ratings_router
 from app.workers.ingestion_jobs import handle_ingest_upload
 from tests.conftest import build_alembic_config
 
@@ -207,17 +201,10 @@ def _build_t017_app(
         db_pool_size=db_pool_size,
         db_max_overflow=db_max_overflow,
     )
-    app = create_app(settings=settings)
-    app.dependency_overrides[get_settings] = lambda: settings
-    app.dependency_overrides[get_auth_settings] = lambda: AuthSettings()
-    resolved_network_settings = (
-        network_settings if network_settings is not None else NetworkSettings(_env_file=None)
-    )
-    app.dependency_overrides[get_network_settings] = lambda: resolved_network_settings
-    if rate_limit_settings is not None:
-        app.dependency_overrides[get_rate_limit_settings] = lambda: rate_limit_settings
-    else:
-        app.dependency_overrides[get_rate_limit_settings] = lambda: RateLimitSettings(
+    resolved_rl = (
+        rate_limit_settings
+        if rate_limit_settings is not None
+        else RateLimitSettings(
             _env_file=None,
             rate_limit_enabled=True,
             rate_limit_network_edges_max_requests=500,
@@ -225,12 +212,18 @@ def _build_t017_app(
             rate_limit_edge_rating_max_requests=500,
             rate_limit_edge_rating_max_concurrent=50,
         )
-    app.include_router(auth_router)
-    app.include_router(eligibility_router)
-    app.include_router(network_router)
-    app.include_router(ratings_router)
-    app.add_middleware(CSRFMiddleware, allowed_origins=("http://testserver",))
-    register_rate_limit_exception_handler(app)
+    )
+    app = create_app(
+        settings=settings,
+        auth_settings=AuthSettings(),
+        rate_limit_settings=resolved_rl,
+        csrf_allowed_origins=("http://testserver",),
+        enable_rate_limit=False,
+    )
+    resolved_network_settings = (
+        network_settings if network_settings is not None else NetworkSettings(_env_file=None)
+    )
+    app.dependency_overrides[get_network_settings] = lambda: resolved_network_settings
     return app
 
 

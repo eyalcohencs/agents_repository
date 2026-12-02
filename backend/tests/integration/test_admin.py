@@ -60,8 +60,7 @@ from app.admin import (
     fetch_admin_network_edges,
     reset_admin_network_cache,
 )
-from app.admin import router as admin_router
-from app.auth import AuthSettings, CSRFMiddleware, auth_router, get_auth_settings
+from app.auth import AuthSettings, get_auth_settings
 from app.configuration.models import (
     CANONICAL_APP_CONFIG_KEYS,
     CONFIG_KEY_FREE_ROUTE_CREATIONS,
@@ -72,9 +71,8 @@ from app.configuration.models import (
     DEFAULT_APP_CONFIG,
     AppConfig,
 )
-from app.configuration.router import router as configuration_router
 from app.contracts.common import ErrorCode, ReservationState, UploadStatus, UserRole
-from app.core.config import Settings, get_settings
+from app.core.config import Settings
 from app.core.models import (
     Edge,
     Node,
@@ -86,16 +84,13 @@ from app.core.models import (
 from app.core.rate_limit import (
     RateLimitSettings,
     get_rate_limit_settings,
-    register_rate_limit_exception_handler,
 )
 from app.domain.geo.parser import compute_file_sha256, parse_gpx
-from app.eligibility.router import router as eligibility_router
 from app.eligibility.service import load_entitlement_config
 from app.ingestion.config import load_snapping_config_from_db
 from app.integrations.storage.local import LocalFileStorageAdapter
 from app.main import create_app
 from app.ratings import reset_ratings_limiters
-from app.ratings import router as ratings_router
 from app.workers.ingestion_jobs import handle_ingest_upload
 from tests.conftest import build_alembic_config
 
@@ -208,7 +203,7 @@ def db_session_factory(t018_db_engine: Engine) -> sessionmaker[Session]:
 
 
 def _build_t018_app(database_url: str) -> FastAPI:
-    """Build test FastAPI app mounting auth + eligibility + ratings + configuration + admin."""
+    """Build test FastAPI app via create_app with test settings."""
     settings = Settings(
         app_env="test",
         database_url=database_url,
@@ -216,23 +211,19 @@ def _build_t018_app(database_url: str) -> FastAPI:
         db_pool_size=15,
         db_max_overflow=15,
     )
-    app = create_app(settings=settings)
-    app.dependency_overrides[get_settings] = lambda: settings
-    app.dependency_overrides[get_auth_settings] = lambda: AuthSettings()
-    app.dependency_overrides[get_rate_limit_settings] = lambda: RateLimitSettings(
+    resolved_rl = RateLimitSettings(
         _env_file=None,
         rate_limit_enabled=True,
         rate_limit_edge_rating_max_requests=500,
         rate_limit_edge_rating_max_concurrent=50,
     )
-    app.include_router(auth_router)
-    app.include_router(eligibility_router)
-    app.include_router(ratings_router)
-    app.include_router(configuration_router)
-    app.include_router(admin_router)
-    app.add_middleware(CSRFMiddleware, allowed_origins=("http://testserver",))
-    register_rate_limit_exception_handler(app)
-    return app
+    return create_app(
+        settings=settings,
+        auth_settings=AuthSettings(),
+        rate_limit_settings=resolved_rl,
+        csrf_allowed_origins=("http://testserver",),
+        enable_rate_limit=False,
+    )
 
 
 def _register_and_login(

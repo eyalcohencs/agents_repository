@@ -50,7 +50,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Engine, create_engine, select, text
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.auth import AuthSettings, CSRFMiddleware, auth_router, get_auth_settings
+from app.auth import AuthSettings, get_auth_settings
 from app.configuration.models import (
     CONFIG_KEY_FREE_ROUTE_CREATIONS,
     DEFAULT_APP_CONFIG,
@@ -62,16 +62,14 @@ from app.contracts.common import (
     UploadStatus,
     UserRole,
 )
-from app.core.config import Settings, get_settings
+from app.core.config import Settings
 from app.core.models import EdgeRating, RouteUsage, Upload, User, UserSession
 from app.core.rate_limit import (
     RateLimitSettings,
     get_rate_limit_settings,
-    register_rate_limit_exception_handler,
 )
 from app.domain.geo.parser import compute_file_sha256, parse_gpx
 from app.eligibility.config import EligibilitySettings, get_eligibility_settings
-from app.eligibility.router import router as eligibility_router
 from app.integrations.routing.models import (
     Coordinate,
     ExternalRouteResult,
@@ -86,7 +84,6 @@ from app.routing.router import (
     get_routing_provider,
     reset_routing_limiters,
 )
-from app.routing.router import router as routing_router
 from app.workers.ingestion_jobs import handle_ingest_upload
 from tests.conftest import build_alembic_config
 
@@ -296,18 +293,15 @@ def _build_routing_app(
     resolved_elig = eligibility_settings or EligibilitySettings(_env_file=None)  # type: ignore[call-arg]
     resolved_routing = RoutingSettings(_env_file=None)  # type: ignore[call-arg]
 
-    app = create_app(settings=core_settings)
-    register_rate_limit_exception_handler(app)
-    app.dependency_overrides[get_settings] = lambda: core_settings
-    app.dependency_overrides[get_auth_settings] = lambda: resolved_auth
-    app.dependency_overrides[get_rate_limit_settings] = lambda: resolved_rl
+    app = create_app(
+        settings=core_settings,
+        auth_settings=resolved_auth,
+        rate_limit_settings=resolved_rl,
+        enable_rate_limit=False,
+    )
     app.dependency_overrides[get_eligibility_settings] = lambda: resolved_elig
     app.dependency_overrides[get_routing_settings] = lambda: resolved_routing
     app.dependency_overrides[get_routing_provider] = lambda: provider
-    app.include_router(auth_router)
-    app.include_router(eligibility_router)
-    app.include_router(routing_router)
-    app.add_middleware(CSRFMiddleware, auth_settings=resolved_auth)
     return app
 
 

@@ -38,12 +38,9 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.auth import (
     AuthSettings,
-    CSRFMiddleware,
-    auth_router,
     current_user,
     get_auth_settings,
     require_admin,
-    users_router,
     verify_password,
 )
 from app.contracts.common import ErrorCode, UploadStatus, UserRole
@@ -114,17 +111,19 @@ def _build_test_app(
     auth_settings: AuthSettings | None = None,
     allowed_origins: Iterable[str] | None = None,
 ) -> FastAPI:
-    """Create a real FastAPI app wired with T-010 routers, RBAC probes, and CSRFMiddleware."""
+    """Create a real FastAPI app wired with all routers, RBAC probes, and CSRFMiddleware."""
     settings = Settings(
         app_env="test",
         database_url=database_url,
         cookie_secure=cookie_secure,
     )
     resolved_auth_settings = auth_settings if auth_settings is not None else AuthSettings()
-    app = create_app(settings=settings)
-    app.dependency_overrides[get_auth_settings] = lambda: resolved_auth_settings
-    app.include_router(auth_router)
-    app.include_router(users_router)
+    app = create_app(
+        settings=settings,
+        auth_settings=resolved_auth_settings,
+        csrf_allowed_origins=allowed_origins,
+        enable_rate_limit=False,
+    )
 
     @app.get("/api/test/admin-only")
     def _admin_only_probe(
@@ -138,11 +137,6 @@ def _build_test_app(
     ) -> dict[str, Any]:
         return {"deleted_by": user.username}
 
-    app.add_middleware(
-        CSRFMiddleware,
-        allowed_origins=allowed_origins,
-        auth_settings=resolved_auth_settings,
-    )
     return app
 
 

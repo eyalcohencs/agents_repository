@@ -54,7 +54,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Engine, create_engine, select, text
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.auth import AuthSettings, CSRFMiddleware, auth_router, get_auth_settings
+from app.auth import AuthSettings, get_auth_settings
 from app.configuration.models import (
     CONFIG_KEY_FREE_ROUTE_CREATIONS,
     CONFIG_KEY_MIN_REQUIRED_TRACKS,
@@ -72,7 +72,7 @@ from app.contracts.common import (
     UserRole,
 )
 from app.contracts.protocols import StoredFileRef
-from app.core.config import Settings, get_settings
+from app.core.config import Settings
 from app.core.models import (
     Edge,
     EdgeContribution,
@@ -87,10 +87,8 @@ from app.core.models import (
 from app.core.rate_limit import (
     RateLimitSettings,
     get_rate_limit_settings,
-    register_rate_limit_exception_handler,
 )
 from app.eligibility.config import get_eligibility_settings
-from app.eligibility.router import router as eligibility_router
 from app.eligibility.service import (
     RouteEntitlementService,
     compute_coord_fingerprint,
@@ -104,7 +102,6 @@ from app.tracks.router import (
     get_storage_adapter,
     reset_tracks_limiters,
 )
-from app.tracks.router import router as tracks_router
 from app.tracks.service import TracksService
 from app.workers.cleanup_jobs import cleanup_expired_drafts
 from app.workers.ingestion_jobs import handle_ingest_upload
@@ -275,17 +272,14 @@ def _build_t015_app(
     )
     resolved_tracks = tracks_settings or TracksSettings(_env_file=None)  # type: ignore[call-arg]
 
-    app = create_app(settings=core_settings)
-    register_rate_limit_exception_handler(app)
-    app.dependency_overrides[get_settings] = lambda: core_settings
-    app.dependency_overrides[get_auth_settings] = lambda: resolved_auth
-    app.dependency_overrides[get_rate_limit_settings] = lambda: resolved_rl
+    app = create_app(
+        settings=core_settings,
+        auth_settings=resolved_auth,
+        rate_limit_settings=resolved_rl,
+        enable_rate_limit=False,
+    )
     app.dependency_overrides[get_tracks_settings] = lambda: resolved_tracks
     app.dependency_overrides[get_storage_adapter] = lambda: storage
-    app.include_router(auth_router)
-    app.include_router(tracks_router)
-    app.include_router(eligibility_router)
-    app.add_middleware(CSRFMiddleware, auth_settings=resolved_auth)
     return app
 
 

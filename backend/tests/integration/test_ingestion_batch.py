@@ -49,7 +49,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Engine, create_engine, select, text
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.auth import AuthSettings, CSRFMiddleware, auth_router, get_auth_settings
+from app.auth import AuthSettings, get_auth_settings
 from app.configuration.models import (
     CONFIG_KEY_NODE_SNAP_RADIUS_M,
     CONFIG_KEY_POINT_SIMPLIFICATION_DISTANCE_M,
@@ -85,7 +85,6 @@ from app.domain.geo.models import SnappingConfig
 from app.domain.geo.parser import compute_file_sha256, parse_gpx
 from app.ingestion.config import get_ingestion_settings
 from app.ingestion.router import get_track_source_factory
-from app.ingestion.router import router as ingestion_router
 from app.ingestion.service import (
     IngestionPipelineService,
     deliver_batch_import_email,
@@ -374,12 +373,12 @@ def _build_admin_test_app(
 ) -> FastAPI:
     settings = Settings(app_env="test", database_url=database_url, cookie_secure=False)
     auth_settings = AuthSettings()
-    app = create_app(settings=settings)
-    app.dependency_overrides[get_auth_settings] = lambda: auth_settings
+    app = create_app(
+        settings=settings,
+        auth_settings=auth_settings,
+        enable_rate_limit=False,
+    )
     app.dependency_overrides[get_track_source_factory] = lambda: track_source_factory
-    app.include_router(auth_router)
-    app.include_router(ingestion_router)
-    app.add_middleware(CSRFMiddleware, auth_settings=auth_settings)
     return app
 
 

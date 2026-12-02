@@ -7,6 +7,7 @@ from typing import Any
 from alembic import context
 from sqlalchemy import engine_from_config, pool
 
+from app.core import models as _models  # noqa: F401
 from app.core.config import get_settings
 from app.core.db import Base
 
