@@ -1,0 +1,91 @@
+{
+  "page": {
+    "title": "Off-Road Route Planner",
+    "controlPanelLabel": "Route planning controls",
+    "modeHintPlan": "Click the map to place a Start point, then a Finish point.",
+    "modeHintRate": "Zoom in and tap any active trail segment to view or update its difficulty rating.",
+    "loadingRoute": "Calculating off-road route..."
+  },
+  "coordinates": {
+    "sectionTitle": "Route Endpoints",
+    "startLabel": "Start",
+    "finishLabel": "Finish",
+    "latLabel": "Latitude",
+    "lngLabel": "Longitude",
+    "startPlaceholder": "Click map to choose Start",
+    "finishPlaceholder": "Click map to choose Finish",
+    "selectStartHint": "Next step: click the map to choose a Start point",
+    "selectFinishHint": "Next step: click the map to choose a Finish point",
+    "readyHint": "Start and Finish are ready. Clicking the map again sets a new Start point.",
+    "currentLocationMarker": "My current location"
+  },
+  "actions": {
+    "createTrack": "Create Track",
+    "clearAll": "Clear All",
+    "createGpx": "Create GPX File",
+    "retryRoute": "Retry same calculation",
+    "dismissError": "Dismiss message"
+  },
+  "entitlement": {
+    "lockedTitle": "Route planning is currently locked",
+    "lockedDescription": "Upload at least {{required}} off-road tracks to unlock route planning (currently {{current}} of {{required}}).",
+    "remainingNeeded": "{{remaining}} more track(s) required to unlock.",
+    "freeAllowanceRemaining": "{{remaining}} of {{limit}} free route calculations remaining.",
+    "graceActive": "Rejection grace period active until {{until}}.",
+    "uploadCta": "Upload Off-Road Track"
+  },
+  "search": {
+    "label": "Search map locations",
+    "placeholder": "Search in Hebrew or English (e.g., חיפה, Mount Carmel)",
+    "clearLabel": "Clear search",
+    "searching": "Searching locations...",
+    "emptyResults": "No results found for \"{{query}}\". Try a different or more specific place name.",
+    "ambiguousHint": "Found {{count}} matching places — select one from the list:",
+    "resultsLabel": "Location search results",
+    "selectedLocation": "Selected location",
+    "setAsStart": "Set as Start",
+    "setAsFinish": "Set as Finish",
+    "retry": "Retry",
+    "errorUnavailable": "Location search service is temporarily unavailable. Please try again later.",
+    "errorRateLimited": "Too many search requests. Please wait a moment and try again."
+  },
+  "viewport": {
+    "truncatedHint": "Many trail segments exist in this area — zoom in further to load and rate all segments.",
+    "loadingEdges": "Loading trail network segments...",
+    "loadError": "Could not load network trail segments. Please try again.",
+    "edgeCount": "Showing {{count}} ratable trail segments"
+  },
+  "rating": {
+    "dialogTitle": "Rate Trail Difficulty",
+    "dialogDescription": "Your rating helps the community assess the off-road passability of this segment.",
+    "edgeHeading": "Segment #{{edgeId}}",
+    "effectiveDifficulty": "Effective difficulty",
+    "effectiveValue": "{{avg}} ({{level}})",
+    "reportCount": "{{count}} user ratings",
+    "reportCountZero": "No user ratings yet (initial difficulty from source track)",
+    "ownRating": "Your rating",
+    "ownRatingNone": "You have not rated this segment yet",
+    "selectDifficultyLabel": "Choose difficulty level for this segment",
+    "saveButton": "Save Rating",
+    "savingButton": "Saving...",
+    "saveSuccess": "Rating saved and map updated.",
+    "loading": "Loading segment details...",
+    "noCreditNote": "Trail ratings help the community and do not grant track upload credit."
+  },
+  "disambiguation": {
+    "dialogTitle": "Choose a Trail Segment",
+    "dialogDescription": "Multiple trail segments are near your selection. Pick the one you want to rate:",
+    "edgeLabel": "Segment #{{edgeId}}",
+    "edgeMeta": "Difficulty {{avg}} · {{level}} · {{count}} ratings",
+    "onRouteBadge": "On current route",
+    "selectEdgeButton": "Rate segment"
+  },
+  "route": {
+    "replayedNotice": "Recovered the previously calculated route for this request without extra charge.",
+    "gpxDownloaded": "route.gpx downloaded.",
+    "errorTitle": "Route calculation failed"
+  },
+  "comingSoon": {
+    "sectionTitle": "More Features Coming Soon"
+  }
+}

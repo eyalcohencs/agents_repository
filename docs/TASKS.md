@@ -419,7 +419,7 @@ flowchart TD
   - **POC / Approval Gate:** None
   - **Definition of Done:** Feature unit + mock tests pass (`IMPLEMENTED`), then real-API tests pass after `T-020` (`DONE`).
 
-- [ ] **T-022: Frontend Route Planning Map, Edge Rating Mode, Disambiguation, Replay & GPX 1.1 Export**
+- [x] **T-022: Frontend Route Planning Map, Edge Rating Mode, Disambiguation, Replay & GPX 1.1 Export**
   - **Start Dependencies:** `T-013`
   - **Completion Dependencies:** `T-020`
   - **Owned Paths:** `frontend/src/app/features/map/`, `frontend/src/assets/i18n/map/`

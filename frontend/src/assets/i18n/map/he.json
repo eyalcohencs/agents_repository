@@ -1,0 +1,91 @@
+{
+  "page": {
+    "title": "תכנון מסלול שטח",
+    "controlPanelLabel": "בקרות תכנון מסלול",
+    "modeHintPlan": "לחצו על המפה לבחירת נקודת התחלה ולאחר מכן נקודת סיום.",
+    "modeHintRate": "התקרבו ולחצו על שביל ברשת כדי לצפות בדירוג הקושי ולעדכן אותו.",
+    "loadingRoute": "מחשב מסלול שטח..."
+  },
+  "coordinates": {
+    "sectionTitle": "נקודות מסלול",
+    "startLabel": "התחלה",
+    "finishLabel": "סיום",
+    "latLabel": "קו רוחב",
+    "lngLabel": "קו אורך",
+    "startPlaceholder": "בחרו נקודת התחלה במפה",
+    "finishPlaceholder": "בחרו נקודת סיום במפה",
+    "selectStartHint": "שלב הבא: לחצו על המפה לבחירת נקודת התחלה",
+    "selectFinishHint": "שלב הבא: לחצו על המפה לבחירת נקודת סיום",
+    "readyHint": "נקודות ההתחלה והסיום מוכנות. לחיצה נוספת במפה תגדיר נקודת התחלה חדשה.",
+    "currentLocationMarker": "המיקום הנוכחי שלי"
+  },
+  "actions": {
+    "createTrack": "צור מסלול",
+    "clearAll": "נקה הכל",
+    "createGpx": "צור קובץ GPX",
+    "retryRoute": "נסה שוב את אותו חישוב",
+    "dismissError": "סגור הודעה"
+  },
+  "entitlement": {
+    "lockedTitle": "תכנון מסלולים נעול כרגע",
+    "lockedDescription": "יש להעלות לפחות {{required}} מסלולי שטח כדי לפתוח את תכנון המסלולים (כרגע {{current}} מתוך {{required}}).",
+    "remainingNeeded": "חסרים עוד {{remaining}} מסלולים לפתיחה.",
+    "freeAllowanceRemaining": "נותרו {{remaining}} מתוך {{limit}} חישובי מסלול חינמיים.",
+    "graceActive": "תקופת חסד פעילה עד {{until}}.",
+    "uploadCta": "העלאת מסלול שטח"
+  },
+  "search": {
+    "label": "חיפוש מיקום במפה",
+    "placeholder": "חיפוש מקום בעברית או באנגלית (לדוגמה: חיפה, Mount Carmel)",
+    "clearLabel": "ניקוי חיפוש",
+    "searching": "מחפש מיקומים...",
+    "emptyResults": "לא נמצאו תוצאות עבור \"{{query}}\". נסו שם אחר או מדויק יותר.",
+    "ambiguousHint": "נמצאו {{count}} מיקומים תואמים — בחרו תוצאה מהרשימה:",
+    "resultsLabel": "תוצאות חיפוש מיקום",
+    "selectedLocation": "מיקום נבחר",
+    "setAsStart": "הגדר כהתחלה",
+    "setAsFinish": "הגדר כסיום",
+    "retry": "נסה שוב",
+    "errorUnavailable": "שירות חיפוש המיקומים אינו זמין כרגע. נסו שוב מאוחר יותר.",
+    "errorRateLimited": "בוצעו יותר מדי חיפושים. המתינו רגע ונסו שוב."
+  },
+  "viewport": {
+    "truncatedHint": "באזור זה קיימים שבילים רבים — התקרבו במפה כדי להציג ולדרג את כל המקטעים.",
+    "loadingEdges": "טוען שבילי שטח באזור התצוגה...",
+    "loadError": "לא ניתן היה לטעון את שכבת השבילים. נסו שוב.",
+    "edgeCount": "מוצגים {{count}} מקטעי שביל לדירוג"
+  },
+  "rating": {
+    "dialogTitle": "דירוג קושי שביל",
+    "dialogDescription": "הדירוג שלך עוזר לקהילה להעריך את רמת העבירות של מקטע זה.",
+    "edgeHeading": "מקטע #{{edgeId}}",
+    "effectiveDifficulty": "רמת קושי משוקללת",
+    "effectiveValue": "{{avg}} ({{level}})",
+    "reportCount": "{{count}} דירוגי משתמשים",
+    "reportCountZero": "אין עדיין דירוגי משתמשים (קושי ראשוני ממסלול מקור)",
+    "ownRating": "הדירוג שלך",
+    "ownRatingNone": "טרם דירגת מקטע זה",
+    "selectDifficultyLabel": "בחרו רמת קושי למקטע",
+    "saveButton": "שמור דירוג",
+    "savingButton": "שומר...",
+    "saveSuccess": "הדירוג נשמר והמפה עודכנה.",
+    "loading": "טוען נתוני מקטע...",
+    "noCreditNote": "דירוג שבילים הוא קהילתי ואינו מעניק קרדיט העלאת מסלולים."
+  },
+  "disambiguation": {
+    "dialogTitle": "בחירת שביל לדירוג",
+    "dialogDescription": "נמצאו מספר שבילי שטח סמוכים לנקודת הלחיצה. בחרו את המקטע הרצוי:",
+    "edgeLabel": "מקטע #{{edgeId}}",
+    "edgeMeta": "קושי {{avg}} · {{level}} · {{count}} דירוגים",
+    "onRouteBadge": "במסלול הנוכחי",
+    "selectEdgeButton": "בחר לדירוג"
+  },
+  "route": {
+    "replayedNotice": "שוחזר המסלול האחרון שחושב עבור בקשה זו ללא חיוב נוסף.",
+    "gpxDownloaded": "קובץ route.gpx הורד בהצלחה.",
+    "errorTitle": "חישוב המסלול נכשל"
+  },
+  "comingSoon": {
+    "sectionTitle": "יכולות נוספות בקרוב"
+  }
+}
