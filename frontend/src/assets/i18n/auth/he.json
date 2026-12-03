@@ -1,0 +1,81 @@
+{
+  "login": {
+    "title": "התחברות ל-OnTrack",
+    "subtitle": "תכננו מסלולי שטח 4x4 ושתפו מסלולים עם הקהילה.",
+    "usernameLabel": "שם משתמש",
+    "usernamePlaceholder": "הזינו שם משתמש",
+    "passwordLabel": "סיסמה",
+    "passwordPlaceholder": "הזינו סיסמה",
+    "showPassword": "הצגת סיסמה",
+    "hidePassword": "הסתרת סיסמה",
+    "submit": "התחברות",
+    "submitting": "מתחבר...",
+    "invalidCredentials": "* שם המשתמש או הסיסמה שגויים",
+    "forgotPasswordContactSupport": "שכחתם סיסמה? פנו לתמיכה",
+    "noAccount": "אין לכם עדיין חשבון?",
+    "registerLink": "הרשמה",
+    "termsNotice": "בעצם ההתחברות או השימוש ב-OnTrack הנכם מסכימים ל",
+    "termsLink": "מדיניות הפרטיות ותנאי השימוש"
+  },
+  "logoutPending": {
+    "title": "אישור ההתנתקות מהשרת ממתין",
+    "description": "התנתקתם מקומית כאשר השרת לא היה זמין. ההתחברות הקודמת לא תשוחזר אוטומטית, וביטול ההתחברות בשרת ינוסה שוב אוטומטית עם חזרת החיבור.",
+    "attempts": "ניסיונות ביטול: {{count}}",
+    "retryButton": "נסו שוב להתנתק מהשרת",
+    "retryingButton": "מנסה שוב...",
+    "retrySucceeded": "ההתנתקות מהשרת אושרה.",
+    "retryFailed": "השרת עדיין אינו זמין. ההתנתקות המקומית נותרת פעילה."
+  },
+  "register": {
+    "title": "יצירת חשבון ב-OnTrack",
+    "subtitle": "הצטרפו לקהילת השטח כדי לתכנן מסלולים ולשתף שבילים.",
+    "firstNameLabel": "שם פרטי",
+    "firstNamePlaceholder": "1–16 תווים",
+    "lastNameLabel": "שם משפחה",
+    "lastNamePlaceholder": "1–16 תווים",
+    "emailLabel": "אימייל",
+    "emailPlaceholder": "you@example.com",
+    "usernameLabel": "שם משתמש",
+    "usernamePlaceholder": "4–32 אותיות באנגלית",
+    "passwordLabel": "סיסמה",
+    "passwordPlaceholder": "4–16 תווים: a-z, A-Z, 0-9, @$!%*?&",
+    "submit": "הרשמה",
+    "submitting": "יוצר חשבון...",
+    "haveAccount": "כבר יש לכם חשבון?",
+    "loginLink": "התחברות",
+    "termsNotice": "בעצם ההרשמה או השימוש ב-OnTrack הנכם מסכימים ל",
+    "termsLink": "מדיניות הפרטיות ותנאי השימוש",
+    "checklistTitle": "דרישות ההרשמה",
+    "checklistStatusPass": "תקין",
+    "checklistStatusFail": "טרם הושלם",
+    "checklist": {
+      "firstName": "שם פרטי: 1–16 תווים",
+      "lastName": "שם משפחה: 1–16 תווים",
+      "email": "אימייל: כתובת תקינה (עד 50 תווים)",
+      "username": "שם משתמש: 4–32 אותיות באנגלית בלבד (A–Z, a–z)",
+      "password": "סיסמה: 4–16 תווים עם אות קטנה, אות גדולה, ספרה ואחד מהתווים @$!%*?&"
+    },
+    "errors": {
+      "firstNameInvalid": "שם פרטי חייב להכיל 1–16 תווים תקינים.",
+      "lastNameInvalid": "שם משפחה חייב להכיל 1–16 תווים תקינים.",
+      "emailInvalid": "אנא הזינו כתובת אימייל תקינה (עד 50 תווים).",
+      "usernameInvalid": "שם משתמש חייב להכיל 4–32 אותיות באנגלית בלבד (A–Z, a–z).",
+      "passwordInvalid": "הסיסמה חייבת להכיל 4–16 תווים מהקבוצה A–Z, a–z, 0–9 ו-@$!%*?& בלבד, כולל לפחות תו אחד מכל סוג.",
+      "usernameTaken": "שם המשתמש כבר תפוס. אנא בחרו שם משתמש אחר.",
+      "emailTaken": "כתובת האימייל כבר רשומה במערכת. אנא השתמשו באימייל אחר או התחברו.",
+      "validationFailed": "חלק משדות ההרשמה אינם תקינים. אנא בדקו את הדרישות למעלה.",
+      "generalFailure": "לא ניתן היה להשלים את ההרשמה. אנא נסו שוב מאוחר יותר."
+    }
+  },
+  "legal": {
+    "backToLogin": "חזרה לעמוד ההתחברות",
+    "draftNotice": "נוסח משפטי זמני לפיתוח — יש להחליף בנוסח מאושר בעברית ובאנגלית לפני עלייה לייצור.",
+    "sectionsNavLabel": "סעיפי מסמך הפרטיות ותנאי השימוש"
+  },
+  "notFound": {
+    "code": "404",
+    "title": "העמוד לא נמצא!",
+    "description": "העמוד שחיפשתם אינו קיים או שהועבר לכתובת אחרת.",
+    "returnHome": "חזרה לעמוד הבית"
+  }
+}

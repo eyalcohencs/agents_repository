@@ -409,7 +409,7 @@ flowchart TD
 
 *(All four tasks `T-021`–`T-024` start concurrently once `T-013` is `DONE`, developing against `T-009`'s generated client & mocks, and move to `INTEGRATED`/`DONE` once `T-020` completes.)*
 
-- [ ] **T-021: Frontend Auth Pages, Multi-Tab `logout_pending`, Bilingual Legal Guard & 404**
+- [x] **T-021: Frontend Auth Pages, Multi-Tab `logout_pending`, Bilingual Legal Guard & 404**
   - **Start Dependencies:** `T-013`
   - **Completion Dependencies:** `T-020`
   - **Owned Paths:** `frontend/src/app/features/auth/`, `frontend/src/app/features/legal/`, `frontend/src/app/features/not-found/`, `frontend/src/assets/i18n/auth/`

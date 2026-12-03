@@ -1,0 +1,81 @@
+{
+  "login": {
+    "title": "Sign in to OnTrack",
+    "subtitle": "Plan off-road 4x4 trails and contribute tracks with the community.",
+    "usernameLabel": "Username",
+    "usernamePlaceholder": "Enter your username",
+    "passwordLabel": "Password",
+    "passwordPlaceholder": "Enter your password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "submit": "Sign in",
+    "submitting": "Signing in...",
+    "invalidCredentials": "* Invalid username or password",
+    "forgotPasswordContactSupport": "Forgot password? contact support",
+    "noAccount": "Don't have an account?",
+    "registerLink": "Sign up",
+    "termsNotice": "By signing in or using OnTrack, you agree to the",
+    "termsLink": "Privacy Policy & Terms of Use"
+  },
+  "logoutPending": {
+    "title": "Server logout confirmation pending",
+    "description": "You were logged out locally while the server was unreachable. Your previous session will not be restored automatically, and server revocation will retry automatically once connectivity returns.",
+    "attempts": "Revocation attempts: {{count}}",
+    "retryButton": "Retry server logout",
+    "retryingButton": "Retrying...",
+    "retrySucceeded": "Server logout has been confirmed.",
+    "retryFailed": "Server is still unreachable. Your local logout remains active."
+  },
+  "register": {
+    "title": "Create an OnTrack account",
+    "subtitle": "Join the off-road community to plan routes and share trails.",
+    "firstNameLabel": "First name",
+    "firstNamePlaceholder": "1–16 characters",
+    "lastNameLabel": "Last name",
+    "lastNamePlaceholder": "1–16 characters",
+    "emailLabel": "Email",
+    "emailPlaceholder": "you@example.com",
+    "usernameLabel": "Username",
+    "usernamePlaceholder": "4–32 English letters",
+    "passwordLabel": "Password",
+    "passwordPlaceholder": "4–16 chars: a-z, A-Z, 0-9, @$!%*?&",
+    "submit": "Sign up",
+    "submitting": "Creating account...",
+    "haveAccount": "Already have an account?",
+    "loginLink": "Sign in",
+    "termsNotice": "By registering or using OnTrack, you agree to the",
+    "termsLink": "Privacy Policy & Terms of Use",
+    "checklistTitle": "Registration requirements",
+    "checklistStatusPass": "Satisfied",
+    "checklistStatusFail": "Not yet satisfied",
+    "checklist": {
+      "firstName": "First name: 1–16 characters",
+      "lastName": "Last name: 1–16 characters",
+      "email": "Email: valid address (up to 50 characters)",
+      "username": "Username: 4–32 English letters only (A–Z, a–z)",
+      "password": "Password: 4–16 characters with lowercase, uppercase, digit, and one of @$!%*?&"
+    },
+    "errors": {
+      "firstNameInvalid": "First name must be 1–16 valid characters.",
+      "lastNameInvalid": "Last name must be 1–16 valid characters.",
+      "emailInvalid": "Please enter a valid email address (up to 50 characters).",
+      "usernameInvalid": "Username must be 4–32 English letters only (A–Z, a–z).",
+      "passwordInvalid": "Password must be 4–16 characters using only A–Z, a–z, 0–9, and @$!%*?& with at least one of each.",
+      "usernameTaken": "This username is already taken. Please choose another username.",
+      "emailTaken": "This email address is already registered. Please use another email or sign in.",
+      "validationFailed": "Some registration fields are invalid. Please review the requirements above.",
+      "generalFailure": "Registration could not be completed. Please try again later."
+    }
+  },
+  "legal": {
+    "backToLogin": "Back to login page",
+    "draftNotice": "Development placeholder legal copy — must be replaced with approved Hebrew and English legal text before production release.",
+    "sectionsNavLabel": "Legal document sections"
+  },
+  "notFound": {
+    "code": "404",
+    "title": "Page not found!",
+    "description": "The page you are looking for does not exist or may have been moved.",
+    "returnHome": "Return to home"
+  }
+}
