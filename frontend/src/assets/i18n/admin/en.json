@@ -1,0 +1,199 @@
+{
+  "shell": {
+    "title": "System Administration",
+    "subtitle": "Manage system configuration, repository map, users, batch imports, and routing diagnostics.",
+    "navLabel": "Admin section navigation",
+    "tabs": {
+      "config": "Configuration",
+      "map": "Repository Map",
+      "users": "Users Directory",
+      "imports": "Batch Import",
+      "playground": "Route Playground"
+    }
+  },
+  "config": {
+    "title": "System Configuration",
+    "description": "Update entitlement thresholds and geometric parameters for new track ingestion. Geometry updates do not alter the existing graph.",
+    "loading": "Loading system configuration...",
+    "actions": {
+      "save": "Save Configuration",
+      "saving": "Saving...",
+      "reset": "Reset to Saved",
+      "retry": "Retry"
+    },
+    "feedback": {
+      "saved": "Configuration saved successfully.",
+      "validationFailed": "Please fix the highlighted fields before saving."
+    },
+    "meta": {
+      "lastUpdated": "Last updated: {{timestamp}}",
+      "updatedBy": "Updated by user #{{userId}}"
+    },
+    "fields": {
+      "minRequiredTracks": {
+        "label": "Minimum Required Tracks",
+        "hint": "Integer between 1 and 10000."
+      },
+      "pointSimplificationDistanceM": {
+        "label": "Point Simplification Distance (m)",
+        "hint": "Positive number greater than 0 up to 10000 meters."
+      },
+      "nodeSnapRadiusM": {
+        "label": "Node Snap Radius (m)",
+        "hint": "Positive number greater than 0 up to 10000 meters."
+      },
+      "freeRouteCreations": {
+        "label": "Free Route Creations",
+        "hint": "Integer between 0 and 10000."
+      },
+      "rejectedTrackGracePeriodHours": {
+        "label": "Rejected Track Grace Period (hours)",
+        "hint": "Number between 0 and 8760 hours."
+      }
+    },
+    "validation": {
+      "required": "This field is required.",
+      "numeric": "Enter a valid finite number.",
+      "integer": "Enter a whole integer value.",
+      "positive": "Value must be greater than 0.",
+      "min": "Value must be at least {{min}}.",
+      "max": "Value must be at most {{max}}."
+    }
+  },
+  "map": {
+    "title": "All-Data Repository Map",
+    "description": "Inspect all active network segments and graph nodes for auditing and debugging.",
+    "actions": {
+      "loadAllTracks": "Load all tracks",
+      "loadAllPoints": "Load all points",
+      "closePopup": "Close node popup"
+    },
+    "stats": {
+      "edgesLoaded": "{{count}} active segments loaded (graph revision {{revision}})",
+      "nodesLoaded": "{{count}} graph nodes loaded (graph revision {{revision}})",
+      "cacheRevalidated": "Revalidated from cache (304)",
+      "freshData": "Fresh data loaded from server",
+      "emptyEdges": "No active segments found in the repository.",
+      "emptyNodes": "No graph nodes found in the repository."
+    },
+    "popup": {
+      "title": "Node #{{nodeId}}",
+      "regionLabel": "Selected node details",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "elevation": "Elevation",
+      "elevationUnit": "{{value}} m"
+    },
+    "hint": "Click 'Load all tracks' or 'Load all points'. Once points are loaded, click a point on the map to inspect its coordinates."
+  },
+  "users": {
+    "title": "Users Directory",
+    "description": "Read-only directory of registered user accounts.",
+    "loading": "Loading users directory...",
+    "empty": "No users found.",
+    "count": "{{count}} users total",
+    "actions": {
+      "refresh": "Refresh"
+    },
+    "tableLabel": "Registered users table",
+    "columns": {
+      "id": "ID",
+      "username": "Username",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "email": "Email",
+      "userType": "User type"
+    },
+    "roles": {
+      "system": "System Admin",
+      "regular": "Regular User",
+      "inactive": "Inactive"
+    }
+  },
+  "imports": {
+    "title": "Batch Track Import",
+    "description": "Trigger an asynchronous background job to ingest tracks from cloud storage or the local server folder.",
+    "actions": {
+      "cloud": "Update Tracks from Cloud",
+      "server": "Update Tracks from Server local",
+      "starting": "Submitting import request..."
+    },
+    "cards": {
+      "cloudTitle": "Cloud Source",
+      "cloudDescription": "Scan and ingest track files from the configured cloud storage bucket.",
+      "serverTitle": "Server Local Source",
+      "serverDescription": "Scan and ingest track files from the server local data directory."
+    },
+    "ack": {
+      "title": "Batch Import Accepted",
+      "batchId": "Batch ID",
+      "status": "Status",
+      "source": "Source",
+      "totalFiles": "Files discovered",
+      "startedAt": "Started at"
+    },
+    "sources": {
+      "cloud": "Cloud",
+      "server": "Server local"
+    },
+    "statuses": {
+      "QUEUED": "Queued",
+      "RUNNING": "Running",
+      "COMPLETED": "Completed",
+      "COMPLETED_WITH_ERRORS": "Completed with errors",
+      "FAILED": "Failed"
+    }
+  },
+  "playground": {
+    "title": "Route-Planning Playground",
+    "description": "Test the shared routing engine with admin diagnostics and without upload threshold restrictions.",
+    "adminExemptBadge": "Admin exemption active (no upload requirement)",
+    "mapHint": "Click on the map to pick Start and Finish (3rd click resets), or enter coordinates manually.",
+    "controlsLabel": "Route playground controls",
+    "fields": {
+      "startLat": "Start Latitude",
+      "startLng": "Start Longitude",
+      "endLat": "Finish Latitude",
+      "endLng": "Finish Longitude"
+    },
+    "validation": {
+      "invalidCoordinates": "Provide valid Start and Finish coordinates (latitude -90 to 90, longitude -180 to 180)."
+    },
+    "actions": {
+      "createTrack": "Create Track",
+      "clearAll": "Clear All"
+    },
+    "route": {
+      "ready": "Route calculated ({{count}} segments).",
+      "replayedBadge": "Replayed response"
+    },
+    "diagnostics": {
+      "title": "Admin Routing Diagnostics",
+      "requestId": "Request ID",
+      "branch": "Routing Branch",
+      "algorithm": "Algorithm",
+      "costMode": "Cost Mode",
+      "entryNodeId": "Entry Node ID",
+      "exitNodeId": "Exit Node ID",
+      "entryDistanceM": "Entry Distance",
+      "exitDistanceM": "Exit Distance",
+      "graphRevision": "Graph Revision",
+      "internalQueryMs": "Internal Query Time",
+      "externalLatencyMs": "External Latency",
+      "metersValue": "{{value}} m",
+      "msValue": "{{value}} ms",
+      "notAvailable": "N/A",
+      "branches": {
+        "connected": "Connected",
+        "entry_equals_exit": "Entry equals exit",
+        "disconnected": "Disconnected",
+        "no_entry_fallback": "No entry fallback",
+        "entry_no_exit_fallback": "Entry, no exit fallback"
+      },
+      "costModes": {
+        "distance": "Distance",
+        "hops": "Hops"
+      }
+    }
+  }
+}
