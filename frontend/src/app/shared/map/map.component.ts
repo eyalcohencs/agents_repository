@@ -114,7 +114,7 @@ import {
         position: absolute;
         inset-block-start: 0.75rem;
         inset-inline-start: 0.75rem;
-        z-index: 400;
+        z-index: 1000;
         display: inline-flex;
         border-radius: var(--ot-radius-sm, 0.375rem);
         background-color: var(--ot-color-surface, #ffffff);
@@ -144,7 +144,7 @@ import {
         inset-block-end: 0.75rem;
         inset-inline-start: 0.75rem;
         inset-inline-end: 0.75rem;
-        z-index: 400;
+        z-index: 1000;
         max-inline-size: 28rem;
         padding-block: 0.5rem;
         padding-inline: 0.75rem;

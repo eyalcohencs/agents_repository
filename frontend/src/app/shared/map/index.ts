@@ -1,4 +1,5 @@
 export { HeadlessCanvasMapAdapter, createHeadlessMapAdapter } from './headless-map.adapter';
+export { LeafletMapAdapter, createLeafletMapAdapter } from './leaflet-map.adapter';
 export { OtMapComponent } from './map.component';
 export {
   ISRAEL_HIKING_TILE_URL,
