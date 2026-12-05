@@ -1,66 +1,51 @@
-import { Component } from '@angular/core';
-import { RouterLink, Routes } from '@angular/router';
-
-@Component({
-  selector: 'ot-login-placeholder',
-  standalone: true,
-  imports: [RouterLink],
-  template: `
-    <main class="ot-placeholder-page">
-      <h1>OnTrack</h1>
-      <p>Sign in shell placeholder.</p>
-      <a routerLink="/privacy-and-terms-of-use">Privacy &amp; Terms of Use</a>
-    </main>
-  `,
-})
-export class LoginPlaceholderComponent {}
-
-@Component({
-  selector: 'ot-legal-placeholder',
-  standalone: true,
-  imports: [RouterLink],
-  template: `
-    <main class="ot-placeholder-page">
-      <h1>Privacy &amp; Terms of Use</h1>
-      <p>Legal terms placeholder.</p>
-      <a routerLink="/login">Back to login page</a>
-    </main>
-  `,
-})
-export class LegalPlaceholderComponent {}
-
-@Component({
-  selector: 'ot-not-found-placeholder',
-  standalone: true,
-  imports: [RouterLink],
-  template: `
-    <main class="ot-placeholder-page">
-      <h1>Page not found!</h1>
-      <a routerLink="/">Return to home</a>
-    </main>
-  `,
-})
-export class NotFoundPlaceholderComponent {}
+import type { Routes } from '@angular/router';
+import { OtAppShellComponent, adminGuard, authGuard } from './core';
 
 export const routes: Routes = [
   {
     path: '',
-    pathMatch: 'full',
-    redirectTo: 'login',
-  },
-  {
-    path: 'login',
-    component: LoginPlaceholderComponent,
-    title: 'OnTrack — Login',
-  },
-  {
-    path: 'privacy-and-terms-of-use',
-    component: LegalPlaceholderComponent,
-    title: 'OnTrack — Privacy & Terms of Use',
-  },
-  {
-    path: '**',
-    component: NotFoundPlaceholderComponent,
-    title: 'OnTrack — Page Not Found',
+    component: OtAppShellComponent,
+    data: { useRouterOutlet: true },
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        redirectTo: 'login',
+      },
+      {
+        path: '',
+        loadChildren: () => import('./features/auth/auth.routes').then((m) => m.AUTH_ROUTES),
+      },
+      {
+        path: 'track-map',
+        canActivate: [authGuard],
+        loadChildren: () => import('./features/map/map.routes').then((m) => m.MAP_ROUTES),
+      },
+      {
+        path: 'my-tracks',
+        canActivate: [authGuard],
+        loadChildren: () =>
+          import('./features/my-tracks/my-tracks.routes').then((m) => m.MY_TRACKS_ROUTES),
+      },
+      {
+        path: 'admin',
+        canActivate: [adminGuard],
+        loadChildren: () => import('./features/admin/admin.routes').then((m) => m.ADMIN_ROUTES),
+      },
+      {
+        path: 'privacy-and-terms-of-use',
+        loadChildren: () => import('./features/legal/legal.routes').then((m) => m.LEGAL_ROUTES),
+      },
+      {
+        path: '404',
+        loadChildren: () =>
+          import('./features/not-found/not-found.routes').then((m) => m.NOT_FOUND_ROUTES),
+      },
+      {
+        path: '**',
+        loadChildren: () =>
+          import('./features/not-found/not-found.routes').then((m) => m.NOT_FOUND_ROUTES),
+      },
+    ],
   },
 ];
