@@ -1,0 +1,80 @@
+{
+  "rejections": {
+    "DEGENERATE_GEOMETRY": "The uploaded track does not contain valid continuous geometry.",
+    "OUTSIDE_SERVICE_AREA": "The uploaded track falls outside the supported service area.",
+    "QUALITY_RULE_FAILED": "The uploaded track did not meet the network quality requirements.",
+    "UNKNOWN": "The uploaded track could not be added to the trail network."
+  },
+  "status": {
+    "DRAFT": "Draft",
+    "PENDING": "Pending processing",
+    "PROCESSING": "Processing",
+    "RETRY": "Retrying processing",
+    "ACTIVE": "Active",
+    "REJECTED": "Rejected",
+    "TECHNICAL_FAILED": "Technical delay"
+  },
+  "creditState": {
+    "NONE": "No credit",
+    "PROVISIONAL": "Provisional credit",
+    "PERMANENT": "Permanent credit"
+  },
+  "modal": {
+    "title": "Upload Off-Road Track",
+    "description": "Validate your GPX, KML, or TWL track file, preview its geometry, and choose an overall difficulty rating.",
+    "step1Title": "1. Select a track file",
+    "step2Title": "2. Preview geometry and rate overall difficulty",
+    "fileInputLabel": "Track file (GPX, KML, or TWL)",
+    "chooseFile": "Choose track file",
+    "replaceFile": "Choose a different file",
+    "supportedFormats": "Supported formats: .gpx, .kml, .twl",
+    "maxFileSizeHint": "Maximum file size: {{maxMb}} MB",
+    "validating": "Validating track file...",
+    "confirming": "Submitting track...",
+    "selectedFileLabel": "Selected file",
+    "pointCount": "{{count}} track points",
+    "segmentCount": "{{count}} segments",
+    "multiSegmentNotice": "Disjoint track segments ({{count}}) are preserved separately without bridging gaps.",
+    "previewHeading": "Server-verified track preview",
+    "previewUnratedHint": "Select an overall difficulty level below to preview the trail color and enable confirmation.",
+    "difficultyHeading": "Overall track difficulty",
+    "difficultyHint": "Choose a single overall rating for this upload. Confirm stays disabled until a rating is selected.",
+    "difficultyGroupLabel": "Select overall track difficulty",
+    "confirmButton": "Confirm Upload",
+    "cancelButton": "Cancel"
+  },
+  "myTracks": {
+    "title": "My Tracks",
+    "subtitle": "Manage your contributed off-road tracks, track processing status, and follow your community level.",
+    "uploadCta": "Upload Track",
+    "refreshButton": "Refresh",
+    "retryLoadButton": "Try Again",
+    "loading": "Loading your tracks...",
+    "contributionHeading": "Community Contribution Level",
+    "maxLevelNote": "You have reached the highest community contribution level.",
+    "entitlementHeading": "Route Planning Access",
+    "entitlementEligible": "Route planning unlocked",
+    "entitlementLocked": "Route planning locked",
+    "entitlementAdminExempt": "Admin access (exempt from track requirement)",
+    "qualifyingProgress": "Qualifying tracks: {{count}} of {{required}} required",
+    "freeAllowanceSummary": "Free route creations remaining: {{remaining}} of {{limit}}",
+    "gracePeriodSummary": "Temporary grace period active until {{until}}",
+    "pollingNotice": "Checking processing status automatically...",
+    "acceptedSuccessPrefix": "Track submitted for processing:",
+    "comingSoonHeading": "Saved Routes",
+    "submissionsHeading": "Your Track Submissions",
+    "emptyTitle": "No tracks uploaded yet",
+    "emptyDescription": "Upload your first GPX, KML, or TWL off-road track to contribute to the community trail network and unlock route planning.",
+    "columns": {
+      "filename": "File",
+      "submittedAt": "Submitted",
+      "status": "Status",
+      "creditState": "Credit",
+      "difficulty": "Overall Difficulty",
+      "details": "Details"
+    },
+    "noDifficulty": "Not rated",
+    "processingMessage": "Your track is being processed automatically and will join the network shortly.",
+    "technicalDelayMessage": "Processing is temporarily delayed due to a technical issue. Your submission is preserved and will be retried automatically."
+  }
+}

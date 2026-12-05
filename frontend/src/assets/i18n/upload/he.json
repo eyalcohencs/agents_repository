@@ -1,0 +1,80 @@
+{
+  "rejections": {
+    "DEGENERATE_GEOMETRY": "המסלול שהועלה אינו מכיל גאומטריית שטח תקינה ורציפה.",
+    "OUTSIDE_SERVICE_AREA": "המסלול שהועלה נמצא מחוץ לאזור השירות הנתמך.",
+    "QUALITY_RULE_FAILED": "המסלול שהועלה לא עמד בכללי האיכות הנדרשים לקליטה ברשת.",
+    "UNKNOWN": "לא ניתן היה לצרף את המסלול שהועלה לרשת השבילים."
+  },
+  "status": {
+    "DRAFT": "טיוטה",
+    "PENDING": "ממתין לעיבוד",
+    "PROCESSING": "בעיבוד",
+    "RETRY": "מנסה עיבוד מחדש",
+    "ACTIVE": "פעיל ברשת",
+    "REJECTED": "נדחה",
+    "TECHNICAL_FAILED": "עיכוב טכני"
+  },
+  "creditState": {
+    "NONE": "ללא זיכוי",
+    "PROVISIONAL": "זיכוי זמני",
+    "PERMANENT": "זיכוי קבוע"
+  },
+  "modal": {
+    "title": "העלאת מסלול שטח",
+    "description": "אמתו קובץ GPX, KML או TWL, צפו בתצוגה המקדימה של הגאומטריה ובחרו רמת קושי כוללת.",
+    "step1Title": "1. בחירת קובץ מסלול",
+    "step2Title": "2. תצוגה מקדימה ובחירת רמת קושי כוללת",
+    "fileInputLabel": "קובץ מסלול (GPX, KML או TWL)",
+    "chooseFile": "בחירת קובץ מסלול",
+    "replaceFile": "בחירת קובץ אחר",
+    "supportedFormats": "פורמטים נתמכים: .gpx, .kml, .twl",
+    "maxFileSizeHint": "גודל קובץ מרבי: {{maxMb}} מ\"ב",
+    "validating": "מאמת את קובץ המסלול...",
+    "confirming": "שולח את המסלול לעיבוד...",
+    "selectedFileLabel": "קובץ שנבחר",
+    "pointCount": "{{count}} נקודות מסלול",
+    "segmentCount": "{{count}} מקטעים",
+    "multiSegmentNotice": "מקטעי מסלול נפרדים ({{count}}) נשמרים בנפרד ללא חיבור מלאכותי ביניהם.",
+    "previewHeading": "תצוגה מקדימה מאומתת מהשרת",
+    "previewUnratedHint": "בחרו רמת קושי כוללת למטה כדי להציג את צבע השביל ולאפשר אישור.",
+    "difficultyHeading": "רמת קושי כוללת למסלול",
+    "difficultyHint": "בחרו דירוג כולל אחד להעלאה זו. כפתור האישור יישאר מושבת עד לבחירת דירוג.",
+    "difficultyGroupLabel": "בחירת רמת קושי כוללת למסלול",
+    "confirmButton": "אישור העלאה",
+    "cancelButton": "ביטול"
+  },
+  "myTracks": {
+    "title": "המסלולים שלי",
+    "subtitle": "נהלו את מסלולי השטח שתרמתם, עקבו אחר סטטוס העיבוד והתקדמו בדרגות הקהילה.",
+    "uploadCta": "העלאת מסלול",
+    "refreshButton": "רענון",
+    "retryLoadButton": "ניסיון חוזר",
+    "loading": "טוען את המסלולים שלך...",
+    "contributionHeading": "דרגת תרומה לקהילה",
+    "maxLevelNote": "הגעת לדרגת התרומה הגבוהה ביותר בקהילה.",
+    "entitlementHeading": "גישה לתכנון מסלולים",
+    "entitlementEligible": "תכנון מסלולים פתוח",
+    "entitlementLocked": "תכנון מסלולים נעול",
+    "entitlementAdminExempt": "גישת מנהל (פטור מדרישת מסלולים)",
+    "qualifyingProgress": "מסלולים מזכים: {{count}} מתוך {{required}} נדרשים",
+    "freeAllowanceSummary": "מכסת תכנוני מסלול חינמיים שנותרה: {{remaining}} מתוך {{limit}}",
+    "gracePeriodSummary": "תקופת חסד זמנית פעילה עד {{until}}",
+    "pollingNotice": "בודק אוטומטית את סטטוס העיבוד...",
+    "acceptedSuccessPrefix": "המסלול נשלח לעיבוד:",
+    "comingSoonHeading": "נתיבים שמורים",
+    "submissionsHeading": "העלאות המסלולים שלך",
+    "emptyTitle": "עדיין לא הועלו מסלולים",
+    "emptyDescription": "העלו את מסלול השטח הראשון שלכם (GPX, KML או TWL) כדי לתרום לרשת השבילים הקהילתית ולפתוח תכנון מסלולים.",
+    "columns": {
+      "filename": "קובץ",
+      "submittedAt": "תאריך שליחה",
+      "status": "סטטוס",
+      "creditState": "זיכוי",
+      "difficulty": "רמת קושי כוללת",
+      "details": "פרטים"
+    },
+    "noDifficulty": "לא דורג",
+    "processingMessage": "המסלול מעובד אוטומטית ויצטרף לרשת השבילים בקרוב.",
+    "technicalDelayMessage": "העיבוד מתעכב זמנית עקב תקלה טכנית. ההעלאה שלך שמורה והעיבוד יחודש אוטומטית."
+  }
+}
