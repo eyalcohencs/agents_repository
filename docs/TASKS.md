@@ -429,7 +429,7 @@ flowchart TD
   - **POC / Approval Gate:** None
   - **Definition of Done:** GPX 1.1 XSD unit tests, replay unit tests, and real-API integration pass after `T-020`.
 
-- [ ] **T-023: Frontend Track Upload Modal & Personal Page (`My Tracks`)**
+- [x] **T-023: Frontend Track Upload Modal & Personal Page (`My Tracks`)**
   - **Start Dependencies:** `T-013`
   - **Completion Dependencies:** `T-020`
   - **Owned Paths:** `frontend/src/app/features/upload/`, `frontend/src/app/features/my-tracks/`, `frontend/src/assets/i18n/upload/`
@@ -439,7 +439,7 @@ flowchart TD
   - **POC / Approval Gate:** None
   - **Definition of Done:** Unit + real-API upload & polling flows pass after `T-020`.
 
-- [ ] **T-024: Frontend Admin Area (Config, All-Data Map, Users Directory, Batch Import & Playground)**
+- [x] **T-024: Frontend Admin Area (Config, All-Data Map, Users Directory, Batch Import & Playground)**
   - **Start Dependencies:** `T-013`
   - **Completion Dependencies:** `T-020`
   - **Owned Paths:** `frontend/src/app/features/admin/`, `frontend/src/assets/i18n/admin/`
@@ -463,7 +463,7 @@ flowchart TD
   - **POC / Approval Gate:** Backend Integration Checkpoint — satisfies Completion Dependencies for `T-021`–`T-024`
   - **Definition of Done:** Full backend pytest + Testcontainers suite green; regenerated Angular client compiles with zero breaking drift.
 
-- [ ] **T-025: [Frontend Integration Checkpoint] Angular Route Registration & Full Build Verification**
+- [x] **T-025: [Frontend Integration Checkpoint] Angular Route Registration & Full Build Verification**
   - **Start Dependencies:** `T-020`, `T-021`, `T-022`, `T-023`, `T-024`
   - **Completion Dependencies:** Same
   - **Owned Paths:** `frontend/src/app/app.routes.ts`, `frontend/src/app/app.config.ts`
