@@ -6,8 +6,8 @@ OnTrack v2 (v2.4 architecture) is an off-road route planning, trail network, and
 
 - **Backend (`backend/app/`):** FastAPI modular monolith exposing 23 versioned HTTP operations across 12 routers (`health`, `auth`, `users`, `eligibility`, `tracks`, `routing`, `search`, `ingestion`, `network`, `ratings`, `configuration`, `admin`), backed by SQLAlchemy 2 (`psycopg` v3), Alembic migrations, Argon2id session cookies (`HttpOnly`, `SameSite=Lax`), CSRF protection, and dual-layer rate limiting.
 - **Database (`postgres`):** PostgreSQL 16 with **PostGIS** and **pgRouting** (`pgrouting/pgrouting:16-3.5-3.7`) storing the trail graph (`nodes`, `edges`, `graph_metadata`), tracks/uploads, ratings, batch imports, entitlements, and Procrastinate job tables.
-- **Background Worker (`backend/app/workers/`):** PostgreSQL-backed **Procrastinate 3** worker supporting prioritized queues (`user_uploads` > `batch_files` > `emails` > `maintenance`), lease heartbeats, `active_attempt_id` stale-worker fencing, and stalled-job reconciliation.
-  > **Pre-production note:** `docker-compose.yml` currently launches the placeholder worker (`python -m app.workers.placeholder`), and `app.workers.app:main()` requires wiring `build_ingestion_worker_handlers()` before production cutover (`T-029`). See [docs/RUNBOOK.md](docs/RUNBOOK.md#2-deployment--pre-production-gates-t-028--t-029).
+- **Background Worker (`backend/app/workers/`):** PostgreSQL-backed **Procrastinate 3** worker supporting prioritized queues (`user_uploads` > `batch_files` > `emails` > `maintenance`), lease heartbeats, `active_attempt_id` stale-worker fencing, stalled-job reconciliation, and a dedicated maintenance CLI (`python -m app.workers.maintenance`).
+  > **Pre-cutover status:** `docker-compose.yml` launches `python -m app.workers.app`, and `app.workers.app.main()` wires `resolve_default_worker_handlers()` (`build_ingestion_worker_handlers()`). Production cutover (`T-029`) now awaits only external human-gate inputs (real dataset benchmark/policy sign-off in `T-028`, counsel-approved bilingual legal copy in `frontend/src/app/features/legal/legal-content.ts`, production VPS/TLS/secrets, legacy data migration, and real-device/live smoke checks). See [docs/RUNBOOK.md](docs/RUNBOOK.md#2-deployment--pre-production-gates-t-028--t-029).
 - **Frontend (`frontend/`):** Angular 19 standalone SPA with **Leaflet** canvas map rendering (`IsraelHiking` tiles), scoped JSON i18n (`I18nService` with **Hebrew `he` RTL default** and **English `en` LTR** toggle), and a generated TypeScript API client (`frontend/src/app/api-client/`).
 - **Edge Proxy (`nginx/`):** Unprivileged Nginx (`nginxinc/nginx-unprivileged:1.27-alpine`) serving the static SPA, proxying `/api/*` to FastAPI, enforcing strict CSP and security headers, and applying per-IP rate-limiting zones.
 
@@ -39,12 +39,13 @@ OnTrack v2 (v2.4 architecture) is an off-road route planning, trail network, and
 │   │   ├── integrations/        # Storage (local/S3), SMTP mail, routing (ORS/GH), geocoding providers
 │   │   ├── migration/           # Legacy user inspection, migration & verification CLI (T-019)
 │   │   ├── network/             # Public bbox trail network GeoJSON endpoint
+│   │   ├── ops/                 # Production/staging AC-95 smoke-test CLI (`python -m app.ops.smoke_test`)
 │   │   ├── ratings/             # Unweighted per-edge difficulty/quality ratings
 │   │   ├── routing/             # pgRouting pgr_dijkstra + external fallback hybrid router
 │   │   ├── search/              # Authenticated map geocoding search endpoint
 │   │   ├── tracks/              # Upload draft validation, confirmation, deletion & My Tracks
 │   │   ├── users/               # User preferences (language sync)
-│   │   ├── workers/             # Procrastinate worker app, lease/fencing, reconciler, cleanup jobs
+│   │   ├── workers/             # Procrastinate worker app, lease/fencing, reconciler, cleanup & maintenance CLI
 │   │   └── main.py              # FastAPI app factory & middleware stack
 │   ├── openapi.json             # Frozen OpenAPI specification
 │   └── tests/                   # Unit, POC, and Testcontainers PostGIS/pgRouting integration tests
@@ -59,7 +60,8 @@ OnTrack v2 (v2.4 architecture) is an off-road route planning, trail network, and
 ├── nginx/                       # Unprivileged Nginx Dockerfile & reverse-proxy/CSP config
 ├── docs/                        # PRD, SPEC, ARCHITECTURE, TASKS, QA_REPORT, RUNBOOK
 ├── docker-compose.yml           # Local full-stack container topology (postgres, api, worker, nginx)
-└── .env.example                 # Local development environment template
+├── docker-compose.prod.yml      # Production Compose override (APP_ENV=production, fail-fast secrets, maintenance profile)
+└── .env.example                 # Local & production environment variable template
 ```
 
 ## Prerequisites
@@ -175,13 +177,15 @@ npm run e2e
 
 ### Legal Copy Production Guard (`AC-98`)
 
-Run from repository root before any production release to verify that `LEGAL_CONTENT_IS_PLACEHOLDER` is `false`, zero placeholder sentinels remain, and both `he` and `en` define all 9 non-empty legal sections:
+Run before any production release to verify that `LEGAL_CONTENT_IS_PLACEHOLDER` is `false`, zero placeholder sentinels remain, and both `he` and `en` define all 9 non-empty legal sections:
 
 ```bash
-node frontend/src/app/features/legal/verify-legal-content.mjs
+cd frontend
+npm run verify:legal    # Standalone AC-98 legal copy verification
+npm run build:release   # Runs verify:legal && ng build (blocks release if placeholder copy remains)
 ```
 
-*(Note: Expected to fail during development until counsel-approved bilingual copy replaces the development placeholders in `frontend/src/app/features/legal/legal-content.ts` as part of `T-029`.)*
+*(Note: `verify:legal` and `build:release` exit `1` during development until counsel-approved bilingual copy replaces the development placeholders in `frontend/src/app/features/legal/legal-content.ts` as part of `T-029`.)*
 
 ## OpenAPI & Angular Client Regeneration
 
@@ -196,5 +200,23 @@ python -m app.contracts.codegen --check
 ```
 
 ## Operational CLIs & Runbook
+
+Quick production operations commands (run with `backend/.venv` activated inside `backend/`, or via Docker Compose):
+
+```bash
+# Production Compose deployment (enforces APP_ENV=production, COOKIE_SECURE=true, and required secrets)
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+
+# Run Procrastinate background worker (wired via resolve_default_worker_handlers())
+python -m app.workers.app
+
+# Run stalled-job reconciliation & DB/storage cleanup sweeps (or via Compose maintenance profile)
+python -m app.workers.maintenance --all --json
+docker compose -f docker-compose.yml -f docker-compose.prod.yml run --rm maintenance
+
+# Run non-destructive AC-95 production smoke tests (credentials via env vars only)
+SMOKE_USERNAME="smoke_user" SMOKE_PASSWORD="<password>" \
+  python -m app.ops.smoke_test --base-url https://ontrack.example.com --strict-prod --timeout-s 10 --output-json /tmp/smoke-report.json
+```
 
 For complete environment variable tables, pre-production gates (`T-028`/`T-029`), Procrastinate worker & `TECHNICAL_FAILED` recovery, admin batch import crash recovery, legacy user migration (`python -m app.migration`), POC evaluation benchmarks (`geo`, `routing`, `geocoding`), and PostgreSQL/PostGIS backup & restore drills, see **[docs/RUNBOOK.md](docs/RUNBOOK.md)**.

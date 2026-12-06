@@ -499,7 +499,8 @@ flowchart TD
 
 *(Requires human-supplied data, credentials, and approvals; MUST NEVER be marked `DONE` from synthetic tests.)*
 
-- [ ] **T-028: [Human Gate] Real-Dataset Snapping Benchmark, Live Provider Comparison & Policy Sign-Off**
+- [~] **T-028: [Human Gate] Real-Dataset Snapping Benchmark, Live Provider Comparison & Policy Sign-Off**
+  - **Status:** In Progress — Engineering Cutover Prep Complete & Verified (`geo`/`routing`/`geocoding` evaluation CLIs ready and verified on synthetic fixtures; awaits human-supplied real legacy track archive, live ORS/GraphHopper & geocoding API keys/eval runs, and product policy sign-offs).
   - **Start Dependencies:** `T-027` *(or earlier for `T-003`/`T-004` CLIs once human supplies real tracks & live API keys)*
   - **Completion Dependencies:** `T-027` + human-supplied legacy track archive, live ORS & GraphHopper keys, and product-owner approvals
   - **Owned Paths:** `docs/QA_REPORT.md` (real-data POC section), `docs/PRD.md` §10.1 (Gate 2–3 approvals)
@@ -509,7 +510,8 @@ flowchart TD
   - **POC / Approval Gate:** Real-Data POC & Product Policy Gate
   - **Definition of Done:** Real benchmarks recorded, policies approved, and all impacted tests/reviews re-verified.
 
-- [ ] **T-029: [Production Release Checkpoint] Legal Copy, Legacy Migration, Deploy, Real-Device Mobile & Smoke Tests**
+- [~] **T-029: [Production Release Checkpoint] Legal Copy, Legacy Migration, Deploy, Real-Device Mobile & Smoke Tests**
+  - **Status:** In Progress — Engineering Cutover Prep Complete & Verified (wired `app.workers.app` + `docker-compose.yml`, `docker-compose.prod.yml`, `app.workers.maintenance`, `app.ops.smoke_test`, `verify:legal`/`build:release`, and Testcontainers `pg_dump`/`pg_restore` drill verified; awaits counsel-approved `he`+`en` 9-section legal copy in `legal-content.ts`, production VPS/TLS/secrets, legacy user dump & track re-ingestion, real-device Android/iOS checks, and live production smoke + backup/restore drill).
   - **Start Dependencies:** `T-028`
   - **Completion Dependencies:** `T-028` + approved 9-section legal copy + production VPS/TLS/secrets
   - **Owned Paths:** `frontend/src/app/features/legal/legal-content.ts` (approved prod copy), production deployment config, `docs/QA_REPORT.md` (final Gate C release sign-off)

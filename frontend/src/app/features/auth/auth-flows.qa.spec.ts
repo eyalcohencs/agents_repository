@@ -468,10 +468,10 @@ describe('QA LoginPageComponent flows (AC-6..AC-8, AC-11, AC-49, AC-109)', () =>
     httpMock
       .expectOne('/api/config/public')
       .flush({ ...MOCK_PUBLIC_CONFIG_RESPONSE, support_email: 'support@ontrack.example' });
-    health.stop();
     for (const r of httpMock.match('/api/health')) {
       r.flush(MOCK_HEALTH_RESPONSE);
     }
+    health.stop();
     const nav = vi.spyOn(router, 'navigate').mockResolvedValue(true);
 
     const snapshots: string[] = [];

@@ -350,6 +350,13 @@ def _default_reconcile_handler(session_factory: Callable[[], Session]) -> Any:
     return reconcile_stalled_jobs(session_factory)
 
 
+def resolve_default_worker_handlers() -> WorkerTaskHandlers:
+    """Lazily resolve production ingestion, batch, email, and reconcile worker handlers."""
+    from app.workers.ingestion_jobs import build_ingestion_worker_handlers
+
+    return build_ingestion_worker_handlers()
+
+
 def create_worker_app(
     *,
     core_settings: Settings | None = None,
@@ -535,6 +542,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         concurrency=args.concurrency,
         wait=not bool(args.one_shot),
         install_signal_handlers=True,
+        handlers=resolve_default_worker_handlers(),
     )
     return 0
 
@@ -573,6 +581,7 @@ __all__ = [
     "get_worker_settings",
     "main",
     "parse_queue_names",
+    "resolve_default_worker_handlers",
     "run_worker",
     "to_psycopg_dsn",
     "upload_queueing_lock",

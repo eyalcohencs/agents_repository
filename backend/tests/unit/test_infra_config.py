@@ -130,8 +130,8 @@ def test_docker_compose_services_volumes_and_healthchecks() -> None:
     assert "uvicorn app.main:app" in api_cmd
     assert "/api/health" in " ".join(services["api"]["healthcheck"]["test"])
 
-    # Worker runs placeholder entrypoint cleanly
-    assert services["worker"]["command"] == ["python", "-m", "app.workers.placeholder"]
+    # Worker runs production Procrastinate entrypoint cleanly
+    assert services["worker"]["command"] == ["python", "-m", "app.workers.app"]
 
     # Nginx builds from repo root and exposes ${NGINX_PORT:-8080}:8080 (unprivileged)
     nginx = services["nginx"]
@@ -143,6 +143,47 @@ def test_docker_compose_services_volumes_and_healthchecks() -> None:
     # Named volumes
     assert "pg_data" in data["volumes"]
     assert "uploads_data" in data["volumes"]
+
+
+def test_docker_compose_prod_override_and_maintenance_service() -> None:
+    prod_path = REPO_ROOT / "docker-compose.prod.yml"
+    assert prod_path.is_file()
+    data: dict[str, Any] = yaml.safe_load(prod_path.read_text(encoding="utf-8"))
+
+    services = data["services"]
+    assert {"postgres", "api", "worker", "maintenance"}.issubset(services.keys())
+
+    pg_env = services["postgres"]["environment"]
+    for key in ("POSTGRES_USER", "POSTGRES_PASSWORD", "POSTGRES_DB"):
+        assert ":?" in pg_env[key]
+
+    api_env = services["api"]["environment"]
+    assert api_env["APP_ENV"] == "production"
+    assert api_env["COOKIE_SECURE"] == "true"
+    for key in (
+        "DATABASE_URL",
+        "SUPPORT_EMAIL",
+        "CSRF_ALLOWED_ORIGINS",
+        "RATE_LIMIT_TRUSTED_PROXIES",
+    ):
+        assert ":?" in api_env[key]
+
+    worker_env = services["worker"]["environment"]
+    assert worker_env["APP_ENV"] == "production"
+    assert worker_env["COOKIE_SECURE"] == "true"
+    for key in ("DATABASE_URL", "SUPPORT_EMAIL"):
+        assert ":?" in worker_env[key]
+
+    maintenance = services["maintenance"]
+    assert maintenance["profiles"] == ["maintenance"]
+    assert maintenance["restart"] == "no"
+    assert maintenance["command"] == ["python", "-m", "app.workers.maintenance", "--all", "--json"]
+    assert "uploads_data:/data/uploads" in maintenance["volumes"]
+    assert maintenance["depends_on"]["postgres"]["condition"] == "service_healthy"
+    assert maintenance["environment"]["APP_ENV"] == "production"
+    assert maintenance["environment"]["COOKIE_SECURE"] == "true"
+    assert ":?" in maintenance["environment"]["DATABASE_URL"]
+    assert ":?" in maintenance["environment"]["SUPPORT_EMAIL"]
 
 
 def test_env_example_contains_all_required_keys() -> None:
@@ -174,9 +215,20 @@ def test_env_example_contains_all_required_keys() -> None:
         "COOKIE_SECURE",
         "LOG_LEVEL",
         "NGINX_PORT",
+        "CSRF_ALLOWED_ORIGINS",
+        "RATE_LIMIT_TRUSTED_PROXIES",
+        "WORKER_CONCURRENCY",
+        "STORAGE_BACKEND",
+        "ROUTING_PROVIDER",
+        "GEOCODING_PROVIDER",
+        "SMTP_HOST",
     }
     assert expected_keys.issubset(parsed.keys())
     assert parsed["DATABASE_URL"].startswith("postgresql+psycopg://")
+
+    raw_text = env_example.read_text(encoding="utf-8")
+    for documented_secret_key in ("S3_BUCKET", "ORS_API_KEY", "SMOKE_USERNAME", "SMOKE_PASSWORD"):
+        assert documented_secret_key in raw_text
 
 
 def test_github_actions_ci_workflow_structure() -> None:

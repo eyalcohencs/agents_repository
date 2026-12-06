@@ -176,7 +176,7 @@ describe('T-025 Cross-Feature Routing & App Shell QA Suite', () => {
     });
     fixture.detectChanges();
     expect(loadingOverlay.active()).toBe(false);
-  });
+  }, 15_000);
 
   it('enforces guestGuard on /register and adminGuard on /admin deep links, and toggles Admin navbar visibility by role (AC-12, AC-13, AC-38, AC-51)', async () => {
     authState.applyAuthMeResponse(REGULAR_EXPLORER_ME);

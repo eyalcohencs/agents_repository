@@ -131,4 +131,17 @@ describe('HealthMonitorService (AC-11, AC-48)', () => {
     expect(service.supportEmail()).toBe(DEFAULT_SUPPORT_EMAIL);
     expect(service.supportMailtoHref()).toBe(`mailto:${DEFAULT_SUPPORT_EMAIL}`);
   });
+
+  it('unsubscribes an in-flight initial /api/health request when stop() is called', () => {
+    service.start();
+    vi.advanceTimersByTime(0);
+
+    httpMock.expectOne('/api/config/public').flush(MOCK_PUBLIC_CONFIG_RESPONSE);
+    const pendingHealthReq = httpMock.expectOne('/api/health');
+    expect(pendingHealthReq.cancelled).toBe(false);
+
+    service.stop();
+    expect(pendingHealthReq.cancelled).toBe(true);
+    expect(service.isHealthy()).toBe(true);
+  });
 });

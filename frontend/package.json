@@ -5,6 +5,8 @@
   "scripts": {
     "start": "ng serve",
     "build": "ng build",
+    "verify:legal": "node src/app/features/legal/verify-legal-content.mjs",
+    "build:release": "npm run verify:legal && npm run build",
     "watch": "ng build --watch --configuration development",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",

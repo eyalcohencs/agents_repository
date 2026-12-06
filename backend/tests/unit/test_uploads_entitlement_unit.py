@@ -280,12 +280,30 @@ def test_filename_and_safe_message_sanitization_and_credit_states() -> None:
     assert derive_credit_state(UploadStatus.TECHNICAL_FAILED) == CreditState.PROVISIONAL
     assert derive_credit_state(UploadStatus.ACTIVE) == CreditState.PERMANENT
 
-    # Safe display message rejects traces/SQL leaks
+    # Safe display message rejects traces/SQL leaks and filesystem paths while keeping prose
     assert _is_safe_display_message("Track could not be added.") is True
+    assert _is_safe_display_message("Unsupported format: GPX/KML only.") is True
+    assert _is_safe_display_message("Track coordinates lat/lon are out of bounds.") is True
     assert _is_safe_display_message("Traceback (most recent call last):") is False
     assert _is_safe_display_message("psycopg.errors.UniqueViolation") is False
     assert _is_safe_display_message("line 42 failed") is False
     assert _is_safe_display_message("multi\nline") is False
+    for leaked_path_msg in (
+        "Failed reading /data/uploads/123/track.gpx",
+        "Could not write /var/log/ontrack/worker.log",
+        "Missing file /tmp/upload_99.gpx",
+        "Permission denied on /tmp",
+        "Cannot open /etc/passwd",
+        "Failed in /home/runner/work/track.gpx",
+        "Failed in /Users/dev/track.gpx",
+        "Config error in /opt/ontrack/config.yml",
+        "Binary /usr/local/bin/python failed",
+        "Module /app/workers/app.py crashed",
+        r"Read error at C:\tracks\carmel.gpx",
+        "Read error at D:/uploads/carmel.gpx",
+        r"Share unreachable: \\fileserver\uploads\carmel.gpx",
+    ):
+        assert _is_safe_display_message(leaked_path_msg) is False, leaked_path_msg
 
     # Confirm payload fingerprint binds both upload_id and difficulty
     u1, u2 = uuid4(), uuid4()

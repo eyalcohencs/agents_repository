@@ -106,7 +106,7 @@ export function computeContributionLevel(activeCount: number): ContributionLevel
       tracks_to_next: 20 - activeCount,
     };
   }
-  if (activeCount >= 3) {
+  if (activeCount >= 6) {
     return {
       active_count: activeCount,
       badge_key: 'adventurer',
@@ -120,7 +120,7 @@ export function computeContributionLevel(activeCount: number): ContributionLevel
     badge_key: 'explorer',
     level: 'Explorer',
     next_level: 'Adventurer',
-    tracks_to_next: 3 - activeCount,
+    tracks_to_next: 6 - activeCount,
   };
 }
 

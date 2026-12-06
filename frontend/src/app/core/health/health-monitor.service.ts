@@ -52,6 +52,7 @@ export class HealthMonitorService {
   });
   private readonly supportEmailSignal = signal<string>(DEFAULT_SUPPORT_EMAIL);
 
+  private initialCheckSubscription: Subscription | null = null;
   private pollSubscription: Subscription | null = null;
   private publicConfigLoaded = false;
 
@@ -83,7 +84,8 @@ export class HealthMonitorService {
       return;
     }
 
-    this.checkHealthNow().subscribe();
+    this.initialCheckSubscription?.unsubscribe();
+    this.initialCheckSubscription = this.checkHealthNow().subscribe();
 
     this.ngZone.runOutsideAngular(() => {
       this.pollSubscription = interval(this.pollIntervalMs)
@@ -93,6 +95,10 @@ export class HealthMonitorService {
   }
 
   stop(): void {
+    if (this.initialCheckSubscription) {
+      this.initialCheckSubscription.unsubscribe();
+      this.initialCheckSubscription = null;
+    }
     if (this.pollSubscription) {
       this.pollSubscription.unsubscribe();
       this.pollSubscription = null;

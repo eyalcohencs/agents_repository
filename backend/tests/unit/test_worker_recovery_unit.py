@@ -43,8 +43,12 @@ from app.workers.app import (
     enqueue_maintenance_job,
     enqueue_upload_ingestion,
     parse_queue_names,
+    resolve_default_worker_handlers,
     to_psycopg_dsn,
     upload_queueing_lock,
+)
+from app.workers.app import (
+    main as worker_main,
 )
 from app.workers.lease import (
     MAX_BACKOFF_EXPONENT,
@@ -277,6 +281,37 @@ def test_cli_parser_drops_poc_dsn_and_ready_file_flags() -> None:
         parse_queue_names("unknown_queue")
     with pytest.raises(ValueError):
         parse_queue_names("")
+
+
+def test_resolve_default_worker_handlers_and_main_wiring(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    handlers = resolve_default_worker_handlers()
+    assert isinstance(handlers, WorkerTaskHandlers)
+    assert callable(handlers.on_ingest_upload)
+    assert callable(handlers.on_ingest_batch_file)
+    assert callable(handlers.on_send_batch_email)
+    assert callable(handlers.on_reconcile)
+
+    sentinel_handlers = WorkerTaskHandlers()
+    captured: dict[str, Any] = {}
+
+    def fake_resolve() -> WorkerTaskHandlers:
+        return sentinel_handlers
+
+    def fake_run_worker(**kwargs: Any) -> None:
+        captured.update(kwargs)
+
+    monkeypatch.setattr(worker_app_module, "resolve_default_worker_handlers", fake_resolve)
+    monkeypatch.setattr(worker_app_module, "run_worker", fake_run_worker)
+
+    exit_code = worker_main(["--queues", "user_uploads,emails", "--concurrency", "3", "--one-shot"])
+    assert exit_code == 0
+    assert captured["queues"] == ("user_uploads", "emails")
+    assert captured["concurrency"] == 3
+    assert captured["wait"] is False
+    assert captured["install_signal_handlers"] is True
+    assert captured["handlers"] is sentinel_handlers
 
 
 def test_create_worker_app_registers_prioritized_tasks_and_disposes_owned_engine(

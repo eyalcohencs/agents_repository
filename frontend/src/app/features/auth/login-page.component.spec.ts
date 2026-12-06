@@ -58,10 +58,10 @@ describe('LoginPageComponent & AUTH_ROUTES (AC-6..AC-8, AC-11..AC-12, AC-48..AC-
     httpMock
       .expectOne('/api/config/public')
       .flush({ ...MOCK_PUBLIC_CONFIG_RESPONSE, support_email: supportEmail });
-    healthMonitor.stop();
     for (const req of httpMock.match('/api/health')) {
       req.flush(MOCK_HEALTH_RESPONSE);
     }
+    healthMonitor.stop();
   }
 
   it('AC-12: configures AUTH_ROUTES for login and register protected by guestGuard', () => {

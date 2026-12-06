@@ -212,22 +212,37 @@ Do not cut over to production until all gates below are verified:
 Replace the development placeholder copy in `frontend/src/app/features/legal/legal-content.ts` with counsel-approved Hebrew (`he`) and English (`en`) Privacy & Terms text (9 non-empty sections each) and set `LEGAL_CONTENT_IS_PLACEHOLDER = false`. Verify before building the production frontend bundle:
 
 ```bash
+cd frontend
+npm run verify:legal
+# Or from repository root:
 node frontend/src/app/features/legal/verify-legal-content.mjs
 ```
 
-Expected exit code `0` (`[AC-98 PASS] Approved bilingual 9-section legal content verified...`). Exit code `1` blocks production release.
+Expected exit code `0` (`[AC-98 PASS] Approved bilingual 9-section legal content verified...`). Exit code `1` blocks production release. Use the guarded release build script (which gates `ng build` on `verify:legal` and runs automatically on `v*` tag pushes in `.github/workflows/ci.yml`):
 
-### 2.3 CRITICAL Pre-Production Blocker: Worker Handler & Compose Wiring (`T-029`)
+```bash
+cd frontend && npm run build:release
+```
 
-> **Current Repository State (Pre-Cutover):**
-> 1. `docker-compose.yml` (`worker` service, line 63) currently runs `command: ["python", "-m", "app.workers.placeholder"]` (asserted by `backend/tests/unit/test_infra_config.py`).
-> 2. `backend/app/workers/app.py:main()` calls `run_worker(...)` with `handlers=None`. Invoking `python -m app.workers.app` directly will therefore raise `RuntimeError("No upload ingestion handler configured for worker runtime.")` on any ingestion or email task until wired with `build_ingestion_worker_handlers()` from `app.workers.ingestion_jobs`.
-> 3. Periodic maintenance routines (`app.workers.cleanup_jobs`) and `reconcile_stalled_jobs` are exposed as Python functions and the Procrastinate task `app.workers.tasks.reconcile_stalled_jobs` (no standalone `__main__` CLIs).
+### 2.3 Worker Handler, Compose Prod Override & Maintenance Wiring
 
-**Required before `T-029` production launch:**
-1. Wire `handlers=build_ingestion_worker_handlers()` into `backend/app/workers/app.py:main()` (and pass the full production env vars into the `worker` service in `docker-compose.yml`).
-2. Switch the production `worker` container command from `app.workers.placeholder` to `["python", "-m", "app.workers.app"]` (updating `test_infra_config.py` accordingly).
-3. Schedule periodic maintenance execution (cron / systemd timer / Kubernetes CronJob) for `handle_reconcile_stalled_jobs` (every `WORKER_RECONCILE_INTERVAL_S`, default 60s) and `app.workers.cleanup_jobs` sweeps.
+> **Batch 11 Resolution (`T-029` Engineering Prep Complete):**
+> 1. `docker-compose.yml` runs `["python", "-m", "app.workers.app"]` on the `worker` service (`worker` mounts `uploads_data:/data/uploads` with `UPLOAD_STORAGE_DIR=/data/uploads` and `depends_on: postgres: condition: service_healthy`).
+> 2. `backend/app/workers/app.py:main()` calls `resolve_default_worker_handlers()`, which lazily imports and returns `build_ingestion_worker_handlers()` from `app.workers.ingestion_jobs` (avoiding circular imports while keeping `create_worker_app(..., handlers=None)` isolated for unit tests).
+> 3. Periodic reconciliation and cleanup sweeps are packaged in `python -m app.workers.maintenance` and exposed via the `maintenance` Compose profile service in `docker-compose.prod.yml`.
+
+**Production Compose Deployment (`docker-compose.prod.yml`):**
+`docker-compose.prod.yml` layers on top of `docker-compose.yml` to enforce `APP_ENV=production`, `COOKIE_SECURE="true"`, and fail-fast `${VAR:?...}` required production environment variables (`POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `DATABASE_URL`, `SUPPORT_EMAIL`, `CSRF_ALLOWED_ORIGINS`, `RATE_LIMIT_TRUSTED_PROXIES`) across `postgres`, `api`, and `worker`:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+```
+
+Schedule periodic maintenance execution (cron / systemd timer / Kubernetes CronJob) against the `maintenance` profile service (or `python -m app.workers.maintenance --all --json` directly inside the backend container/venv):
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.prod.yml run --rm maintenance
+```
 
 ---
 
@@ -244,7 +259,7 @@ Procrastinate 3 fetches jobs ordered by `priority DESC, id ASC`. OnTrack defines
 | `emails` | `app.workers.tasks.send_batch_email` | `5` | Decoupled localized batch summary emails |
 | `maintenance` | `app.workers.tasks.reconcile_stalled_jobs` | `0` (lowest) | Stalled lease reclamation & orphan re-enqueue |
 
-CLI usage (once `build_ingestion_worker_handlers()` is wired in `T-029`; reads `DATABASE_URL` strictly from settings/env):
+CLI usage (reads `DATABASE_URL` strictly from settings/env; `main()` wires `resolve_default_worker_handlers()` automatically):
 
 ```bash
 # Consume all queues using WORKER_CONCURRENCY
@@ -268,53 +283,23 @@ python -m app.workers.app --queues user_uploads,batch_files,emails,maintenance -
 
 ### 3.3 Running Stalled-Job Reconciliation & Cleanup Routines
 
-Run reconciliation manually (reclaims expired `PROCESSING` leases strictly where `lease_expires_at < now()`, re-enqueues orphaned `PENDING`/`RETRY` rows older than `WORKER_RECONCILE_PENDING_GRACE_S`, and finalizes any newly completed batches):
+Use the standalone maintenance CLI `python -m app.workers.maintenance` (reads `DATABASE_URL` strictly from `Settings`/env, exposes no `--database-url` flag, disposes the SQLAlchemy engine in `finally:`, and scrubs DB credentials from stderr):
 
 ```bash
-python -c "
-from app.core.config import get_settings
-from app.core.db import create_db_engine, create_session_factory
-from app.workers.ingestion_jobs import handle_reconcile_stalled_jobs
+# Reconcile stalled PROCESSING leases and orphaned PENDING/RETRY rows
+python -m app.workers.maintenance --reconcile --json
 
-engine = create_db_engine(get_settings())
-try:
-    result = handle_reconcile_stalled_jobs(create_session_factory(engine))
-    print(result)
-finally:
-    engine.dispose()
-"
+# Run all 5 cleanup sweeps (drafts, orphan files, sessions, route_usage, idempotency)
+python -m app.workers.maintenance --cleanup --json
+
+# Run both reconciliation and all cleanup sweeps
+python -m app.workers.maintenance --all --json
 ```
 
-Run database & durable storage cleanup sweeps (`app.workers.cleanup_jobs`):
+When deploying with Docker Compose, invoke the `maintenance` profile service defined in `docker-compose.prod.yml` (`command: ["python", "-m", "app.workers.maintenance", "--all", "--json"]`):
 
 ```bash
-python -c "
-from app.core.config import get_settings
-from app.core.db import create_db_engine, create_session_factory
-from app.integrations.storage.config import get_storage_settings
-from app.integrations.storage.factory import create_storage_adapter
-from app.workers.cleanup_jobs import (
-    cleanup_expired_drafts,
-    cleanup_expired_idempotency_records,
-    cleanup_expired_sessions,
-    cleanup_orphan_files,
-    cleanup_route_usage,
-)
-
-settings = get_settings()
-storage_settings = get_storage_settings()
-engine = create_db_engine(settings)
-sf = create_session_factory(engine)
-storage = create_storage_adapter(core_settings=settings, storage_settings=storage_settings)
-try:
-    print('drafts:', cleanup_expired_drafts(sf, storage))
-    print('orphans:', cleanup_orphan_files(sf, storage, grace_minutes=storage_settings.orphan_file_grace_minutes))
-    print('sessions:', cleanup_expired_sessions(sf))
-    print('route_usage:', cleanup_route_usage(sf))
-    print('idempotency:', cleanup_expired_idempotency_records(sf))
-finally:
-    engine.dispose()
-"
+docker compose -f docker-compose.yml -f docker-compose.prod.yml run --rm maintenance
 ```
 
 > **Safety invariant:** `cleanup_route_usage` expires overdue `RESERVED` rows and nulls expired `response_json` replay payloads, and **never deletes `CONSUMED` rows** (preserving lifetime `FREE_ROUTE_CREATIONS` enforcement). `cleanup_expired_sessions` deletes only `expires_at <= now()` (preserving unexpired revoked sessions for multi-tab logout safety).
@@ -717,8 +702,15 @@ Run all checks below after every restore drill and record results in your drill 
       engine.dispose()
   "
   ```
-- [ ] **HTTP health & config smoke:**
-  - `GET /api/health` returns `200 {"status":"ok","database":"ok"}`.
-  - `GET /api/config/public` returns `200` with expected production `support_email`, `network_layer_min_zoom`, `max_upload_mb`.
-  - In `APP_ENV=production`, `GET /docs`, `GET /redoc`, and `GET /openapi.json` return `404`.
-- [ ] **Functional smoke:** Log in as a test user, verify `GET /api/auth/me`, load the map (`GET /api/network/edges` at zoom >= `NETWORK_LAYER_MIN_ZOOM`), and execute one `POST /api/routes` query to confirm pgRouting pathfinding executes cleanly.
+- [ ] **Automated `AC-95` HTTP, Security & Auth Smoke CLI (`app.ops.smoke_test`):**
+  Run the non-destructive smoke-test runner against the target URL (`--strict-prod` enforces `https://`, non-`.local` `support_email`, `/docs` + `/redoc` + `/openapi.json` returning `404`, and `HttpOnly; Secure; SameSite=Lax` session cookies). Supply test credentials **strictly via environment variables** `SMOKE_USERNAME` and `SMOKE_PASSWORD` (no `--password` CLI flag exists; omitting both skips authenticated checks and runs public/SPA checks only):
+  ```bash
+  SMOKE_USERNAME="smoke_user" SMOKE_PASSWORD="<password>" \
+    python -m app.ops.smoke_test \
+    --base-url https://ontrack.example.com \
+    --strict-prod \
+    --timeout-s 10 \
+    --output-json /tmp/smoke-report.json
+  ```
+  Checks executed: `GET /api/health` (`200`), `GET /api/config/public` (`200`, zero secret keys), `/docs` + `/redoc` + `/openapi.json` (`404` under `--strict-prod`), `GET /privacy-and-terms-of-use` (`200` SPA fallback), and when `SMOKE_USERNAME`/`SMOKE_PASSWORD` are set: CSRF `POST /api/auth/login`, `GET /api/auth/me`, `GET /api/map/search?q=Carmel&limit=1`, `GET /api/network/edges?bbox=34.9,32.5,35.1,32.7&zoom=12`, and CSRF `POST /api/auth/logout` (`revoked: true`).
+- [ ] **Functional routing smoke:** Log in as a test user and execute one `POST /api/routes` query to confirm pgRouting pathfinding executes cleanly.

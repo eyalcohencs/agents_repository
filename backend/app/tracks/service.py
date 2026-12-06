@@ -102,7 +102,14 @@ _GPX_ONLY_FORMATS: frozenset[str] = frozenset({"gpx"})
 _MAX_FILENAME_LENGTH = 255
 _MAX_SAFE_MESSAGE_LENGTH = 300
 _UNSAFE_MESSAGE_PATTERN = re.compile(
-    r"(traceback|exception|error:|file\s+\"|sqlalchemy|psycopg|pg_catalog|sqlstate|line\s+\d+)",
+    r"(?:"
+    r"traceback|exception|error:|file\s+\"|sqlalchemy|psycopg|pg_catalog|sqlstate|line\s+\d+"
+    r"|(?:^|[\s\"'(\[:=])/(?:[^\s/\"']+/)*[^\s/\"']+/(?=[^\s/\"'])"
+    r"|(?:^|[\s\"'(\[:=])/(?:data|var|tmp|etc|home|users|opt|usr|app|srv|mnt|root|proc|sys|dev|"
+    r"private|volumes)(?=$|[\s/\"',.;:)\]])"
+    r"|(?:^|[\s\"'(\[:=])[a-z]:[\\/][^\s\"']*"
+    r"|(?:^|[\s\"'(\[:=])\\\\[^\s\\/]+[\\/][^\s\\/]+"
+    r")",
     re.IGNORECASE,
 )
 
