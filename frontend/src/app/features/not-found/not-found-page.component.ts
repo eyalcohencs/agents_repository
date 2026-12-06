@@ -104,7 +104,9 @@ import { registerAuthI18nScope } from '../auth/auth-i18n';
 export class NotFoundPageComponent {
   private readonly i18n = inject(I18nService);
 
-  readonly showLanguageSelector = input<boolean>(true);
+  readonly showLanguageSelector = input<boolean, boolean | undefined>(true, {
+    transform: (value) => value ?? true,
+  });
 
   constructor() {
     registerAuthI18nScope(this.i18n);

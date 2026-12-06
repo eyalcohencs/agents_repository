@@ -284,7 +284,9 @@ export class RegisterPageComponent {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
-  readonly showLanguageSelector = input<boolean>(true);
+  readonly showLanguageSelector = input<boolean, boolean | undefined>(true, {
+    transform: (value) => value ?? true,
+  });
 
   readonly form = new FormGroup({
     first_name: new FormControl<string>('', {

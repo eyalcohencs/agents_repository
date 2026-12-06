@@ -3,6 +3,7 @@ import {
   Component,
   DestroyRef,
   InjectionToken,
+  NgZone,
   OnInit,
   computed,
   inject,
@@ -66,7 +67,11 @@ export interface GeolocationProvider {
   ): void;
 }
 
-export const OT_GEOLOCATION = new InjectionToken<GeolocationProvider | null>('OT_GEOLOCATION');
+export const OT_GEOLOCATION = new InjectionToken<GeolocationProvider | null>('OT_GEOLOCATION', {
+  providedIn: 'root',
+  factory: () =>
+    typeof navigator !== 'undefined' && navigator.geolocation ? navigator.geolocation : null,
+});
 
 interface ViewportErrorState {
   readonly i18nKey: string;
@@ -484,6 +489,7 @@ export class TrackMapPageComponent implements OnInit {
   private readonly api = inject(OnTrackApiClient);
   private readonly apiError = inject(ApiErrorService);
   private readonly i18n = inject(I18nService);
+  private readonly ngZone = inject(NgZone);
   private readonly destroyRef = inject(DestroyRef);
   private readonly injectedGeolocation = inject(OT_GEOLOCATION, { optional: true });
   readonly routeRequests = inject(RouteRequestService);
@@ -979,26 +985,30 @@ export class TrackMapPageComponent implements OnInit {
     }
 
     try {
-      provider.getCurrentPosition(
-        (pos) => {
-          if (this.destroyed) {
-            return;
-          }
-          const lat = pos.coords?.latitude;
-          const lng = pos.coords?.longitude;
-          if (typeof lat !== 'number' || typeof lng !== 'number' || !Number.isFinite(lat) || !Number.isFinite(lng)) {
-            return;
-          }
-          const nextCenter: CoordinateSchema = { lat, lng };
-          this.currentLocationSignal.set(nextCenter);
-          this.mapCenterSignal.set(nextCenter);
-          this.mapComponent()?.setView(nextCenter, DEFAULT_MAP_ZOOM);
-        },
-        () => {
-          // AC-17: Denied/unavailable geolocation falls back silently to Israel default center.
-        },
-        { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 },
-      );
+      this.ngZone.runOutsideAngular(() => {
+        provider.getCurrentPosition(
+          (pos) => {
+            if (this.destroyed) {
+              return;
+            }
+            const lat = pos.coords?.latitude;
+            const lng = pos.coords?.longitude;
+            if (typeof lat !== 'number' || typeof lng !== 'number' || !Number.isFinite(lat) || !Number.isFinite(lng)) {
+              return;
+            }
+            this.ngZone.run(() => {
+              const nextCenter: CoordinateSchema = { lat, lng };
+              this.currentLocationSignal.set(nextCenter);
+              this.mapCenterSignal.set(nextCenter);
+              this.mapComponent()?.setView(nextCenter, DEFAULT_MAP_ZOOM);
+            });
+          },
+          () => {
+            // AC-17: Denied/unavailable geolocation falls back silently to Israel default center.
+          },
+          { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 },
+        );
+      });
     } catch {
       // Silent fallback on restricted browser environments.
     }

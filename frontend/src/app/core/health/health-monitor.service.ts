@@ -1,5 +1,5 @@
-import { DestroyRef, Injectable, InjectionToken, computed, inject, signal } from '@angular/core';
-import { Observable, Subscription, catchError, map, of, switchMap, timer } from 'rxjs';
+import { DestroyRef, Injectable, InjectionToken, NgZone, computed, inject, signal } from '@angular/core';
+import { Observable, Subscription, catchError, interval, map, of, switchMap } from 'rxjs';
 import { OnTrackApiClient } from '../../api-client';
 import type { HealthBannerState } from '../../shared/contracts';
 import { AuthStateService } from '../auth/auth-state.service';
@@ -42,6 +42,7 @@ export class HealthMonitorService {
   private readonly api = inject(OnTrackApiClient);
   private readonly authState = inject(AuthStateService);
   private readonly pollIntervalMs = inject(OT_HEALTH_POLL_INTERVAL_MS);
+  private readonly ngZone = inject(NgZone);
   private readonly destroyRef = inject(DestroyRef);
 
   private readonly stateSignal = signal<HealthBannerState>({
@@ -82,9 +83,13 @@ export class HealthMonitorService {
       return;
     }
 
-    this.pollSubscription = timer(0, this.pollIntervalMs)
-      .pipe(switchMap(() => this.checkHealthNow()))
-      .subscribe();
+    this.checkHealthNow().subscribe();
+
+    this.ngZone.runOutsideAngular(() => {
+      this.pollSubscription = interval(this.pollIntervalMs)
+        .pipe(switchMap(() => this.ngZone.run(() => this.checkHealthNow())))
+        .subscribe();
+    });
   }
 
   stop(): void {

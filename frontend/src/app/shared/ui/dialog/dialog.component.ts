@@ -82,7 +82,7 @@ let nextDialogInstanceId = 1;
       .ot-dialog-container {
         position: fixed;
         inset: 0;
-        z-index: 900;
+        z-index: 1100;
         display: flex;
         align-items: center;
         justify-content: center;

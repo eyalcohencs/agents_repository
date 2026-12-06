@@ -94,6 +94,8 @@ import {
 
       .ot-map-wrapper {
         position: relative;
+        z-index: 0;
+        isolation: isolate;
         inline-size: 100%;
         block-size: 100%;
         min-block-size: 18rem;

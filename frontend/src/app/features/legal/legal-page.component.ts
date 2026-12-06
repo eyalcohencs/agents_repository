@@ -201,7 +201,9 @@ import { LEGAL_CONTENT, hasPlaceholderLegalContent } from './legal-content';
 export class LegalPageComponent {
   private readonly i18n = inject(I18nService);
 
-  readonly showLanguageSelector = input<boolean>(true);
+  readonly showLanguageSelector = input<boolean, boolean | undefined>(true, {
+    transform: (value) => value ?? true,
+  });
 
   readonly legalDoc = computed(() => LEGAL_CONTENT[this.i18n.language()]);
   readonly isPlaceholder = computed(() => hasPlaceholderLegalContent(LEGAL_CONTENT));

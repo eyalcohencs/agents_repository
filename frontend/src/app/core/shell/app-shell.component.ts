@@ -116,8 +116,12 @@ export class OtAppShellComponent implements OnInit {
   private readonly authState = inject(AuthStateService);
   private readonly healthMonitor = inject(HealthMonitorService);
 
-  readonly useRouterOutlet = input<boolean>(false);
-  readonly autoStartHealthMonitor = input<boolean>(true);
+  readonly useRouterOutlet = input<boolean, boolean | undefined>(false, {
+    transform: (value) => value ?? false,
+  });
+  readonly autoStartHealthMonitor = input<boolean, boolean | undefined>(true, {
+    transform: (value) => value ?? true,
+  });
 
   readonly localLogoutNotice = this.authState.localLogoutNotice;
 

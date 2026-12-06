@@ -265,8 +265,12 @@ export class LoginPageComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
-  readonly showLanguageSelector = input<boolean>(true);
-  readonly autoStartHealthMonitor = input<boolean>(true);
+  readonly showLanguageSelector = input<boolean, boolean | undefined>(true, {
+    transform: (value) => value ?? true,
+  });
+  readonly autoStartHealthMonitor = input<boolean, boolean | undefined>(true, {
+    transform: (value) => value ?? true,
+  });
 
   readonly form = new FormGroup({
     username: new FormControl<string>('', { nonNullable: true }),

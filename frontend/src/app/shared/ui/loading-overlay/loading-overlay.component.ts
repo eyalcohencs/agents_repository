@@ -29,7 +29,7 @@ import { LoadingOverlayService } from '../../../core/loading';
       .ot-loading-overlay {
         position: fixed;
         inset: 0;
-        z-index: 1000;
+        z-index: 1200;
         display: flex;
         align-items: center;
         justify-content: center;
