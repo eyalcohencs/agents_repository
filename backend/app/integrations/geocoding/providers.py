@@ -684,7 +684,7 @@ class OrsPeliasGeocodingProvider(_BaseHttpGeocodingProvider):
         self,
         *,
         api_key: str,
-        base_url: str = "https://api.openrouteservice.org/geocode/search",
+        base_url: str = "https://api.heigit.org/pelias/v1/search",
         timeout_s: float = 5.0,
         max_retries: int = 1,
         client: httpx.Client | None = None,

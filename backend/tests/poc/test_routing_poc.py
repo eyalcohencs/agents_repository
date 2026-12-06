@@ -255,7 +255,7 @@ def test_ors_provider_parses_geojson_retries_5xx_and_redacts_secret(
         nonlocal attempts
         attempts += 1
         assert request.method == "POST"
-        assert request.url.path == "/v2/directions/driving-car/geojson"
+        assert request.url.path == "/openrouteservice/v2/directions/driving-car/geojson"
         assert request.headers["Authorization"] == secret_key
         body = json.loads(request.content.decode("utf-8"))
         assert body["coordinates"] == [[35.0, 32.6], [35.02, 32.61]]

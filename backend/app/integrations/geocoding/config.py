@@ -38,7 +38,7 @@ class GeocodingSettings(BaseSettings):
 
     photon_base_url: str = "https://photon.komoot.io"
 
-    ors_pelias_base_url: str = "https://api.openrouteservice.org/geocode/search"
+    ors_pelias_base_url: str = "https://api.heigit.org/pelias/v1/search"
     ors_api_key: str | None = None
 
     @field_validator(

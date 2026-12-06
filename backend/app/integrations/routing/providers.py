@@ -24,7 +24,7 @@ from app.integrations.routing.models import (
 
 logger = logging.getLogger(__name__)
 
-ORS_DEFAULT_BASE_URL = "https://api.openrouteservice.org"
+ORS_DEFAULT_BASE_URL = "https://api.heigit.org/openrouteservice"
 GRAPHHOPPER_DEFAULT_BASE_URL = "https://graphhopper.com/api/1"
 
 GRAPHHOPPER_PROFILE_MAP: dict[str, str] = {

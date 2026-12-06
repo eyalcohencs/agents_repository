@@ -130,7 +130,7 @@ Per-endpoint quotas (each endpoint has `_MAX_REQUESTS`, `_WINDOW_SECONDS`, `_MAX
 | `ROUTING_PROVIDER_RETRY_BACKOFF_S` | `0.25` | `float` (`0.0..10.0`) — Retry backoff (s) between transient provider failures. |
 | `ROUTING_PROVIDER_ALLOW_INSECURE_HTTP` | `false` | Must remain `false` in production (`https` enforced; `true` only allows `localhost`/`127.0.0.1`/`::1`). |
 | `ORS_API_KEY` | `None` | **Prod Secret:** Required when `ROUTING_PROVIDER=ors` (or `GEOCODING_PROVIDER=ors_pelias`). |
-| `ORS_BASE_URL` | `https://api.openrouteservice.org` | OpenRouteService API base URL. |
+| `ORS_BASE_URL` | `https://api.heigit.org/openrouteservice` | OpenRouteService API base URL. |
 | `GRAPHHOPPER_API_KEY` | `None` | **Prod Secret:** Required when `ROUTING_PROVIDER=graphhopper`. |
 | `GRAPHHOPPER_BASE_URL` | `https://graphhopper.com/api/1` | GraphHopper API base URL. |
 
@@ -148,7 +148,7 @@ Per-endpoint quotas (each endpoint has `_MAX_REQUESTS`, `_WINDOW_SECONDS`, `_MAX
 | `NOMINATIM_USER_AGENT` | `OnTrackV2-GeocodingEval/1.0` | **Required if `nominatim`:** Set to an identifiable production User-Agent per OSM policy. |
 | `NOMINATIM_EMAIL` | `None` | Optional contact email sent with Nominatim requests. |
 | `PHOTON_BASE_URL` | `https://photon.komoot.io` | Photon base URL. |
-| `ORS_PELIAS_BASE_URL` | `https://api.openrouteservice.org/geocode/search` | ORS Pelias endpoint (uses `ORS_API_KEY`). |
+| `ORS_PELIAS_BASE_URL` | `https://api.heigit.org/pelias/v1/search` | ORS Pelias endpoint (uses `ORS_API_KEY`). |
 | `ORS_API_KEY` | `None` | **Prod Secret:** Required when `GEOCODING_PROVIDER=ors_pelias`. |
 
 ### 1.10 Network Layer (`app.network.config.NetworkSettings`)
