@@ -473,7 +473,7 @@ flowchart TD
   - **POC / Approval Gate:** Frontend Integration Checkpoint
   - **Definition of Done:** Zero TypeScript/lint/Angular unit errors; production build succeeds with dev-guard verified.
 
-- [ ] **T-026: Full-System Automated QA Suite & Data Privacy Verification**
+- [x] **T-026: Full-System Automated QA Suite & Data Privacy Verification**
   - **Start Dependencies:** `T-020`, `T-025`
   - **Completion Dependencies:** `T-020`, `T-025`
   - **Owned Paths:** `frontend/e2e/`, `backend/tests/integration/test_privacy_authz.py`, `docs/QA_REPORT.md`
@@ -483,7 +483,7 @@ flowchart TD
   - **POC / Approval Gate:** Full-System QA Gate (emulated mobile clearly distinguished from real-device verification)
   - **Definition of Done:** Zero failures across all implementation-readiness ACs; `docs/QA_REPORT.md` records exact reproducible evidence.
 
-- [ ] **T-027: Final Parallel Code Review, Security Audit Gate & Operational Documentation**
+- [x] **T-027: Final Parallel Code Review, Security Audit Gate & Operational Documentation**
   - **Start Dependencies:** `T-026`
   - **Completion Dependencies:** `T-026`
   - **Owned Paths:** `README.md`, `docs/RUNBOOK.md` (review sign-offs logged in `docs/QA_REPORT.md`)
